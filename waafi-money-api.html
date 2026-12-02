@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAAFI Money and Airtime API Reference</title>
+<style>
+:root { --ink:#1b2430; --muted:#5b6777; --line:#dfe4ea; --bg:#f6f8fa; --accent:#0b5cad; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink); background:#fff; line-height:1.55; font-size:15px; }
+.wrap { display:grid; grid-template-columns: 260px minmax(0,1fr); min-height:100vh; }
+nav { position:sticky; top:0; align-self:start; height:100vh; overflow:auto; background:var(--bg); border-right:1px solid var(--line); padding:24px 18px; }
+nav .brand { font-weight:700; font-size:14px; margin-bottom:4px; }
+nav .sub { color:var(--muted); font-size:12px; margin-bottom:18px; }
+nav a { display:block; color:var(--ink); text-decoration:none; padding:5px 8px; border-radius:6px; font-size:13px; }
+nav a:hover { background:#e8eef6; }
+main { padding:40px 56px 80px; max-width:1100px; }
+header.doc { border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:28px; }
+header.doc h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.01em; }
+header.doc .meta { color:var(--muted); font-size:13px; }
+h2 { font-size:21px; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+h3 { font-size:16px; margin:24px 0 10px; }
+section > .sub:first-of-type h3 { margin-top:10px; }
+p { margin:10px 0; }
+ul { margin:8px 0 8px 20px; padding:0; }
+li { margin:3px 0; }
+code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size:12.5px; background:#eef2f6; padding:1px 5px; border-radius:4px; color:#1d3a57; }
+pre.code { background:#0f1720; color:#e6edf3; padding:14px 16px; border-radius:8px; overflow:auto; font-size:12.5px; line-height:1.5; margin:12px 0 16px; border:1px solid #0b1118; }
+pre.code code { background:none; color:inherit; padding:0; font-size:inherit; }
+.tbl { overflow-x:auto; margin:10px 0 16px; border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:#f1f4f8; font-weight:600; color:#2a3645; font-size:12.5px; text-transform:uppercase; letter-spacing:0.03em; }
+tr:last-child td { border-bottom:none; }
+td.url { font-family: Consolas, Menlo, monospace; font-size:12px; word-break:break-all; }
+.m { display:inline-block; min-width:58px; text-align:center; font-family: Consolas, Menlo, monospace; font-size:11.5px; font-weight:700; padding:2px 6px; border-radius:4px; color:#fff; }
+.m-get { background:#1f7a4d; } .m-post { background:#0b5cad; } .m-put { background:#b26a00; }
+.m-delete { background:#b3261e; } .m-patch { background:#6b3fa0; }
+.callout { border-left:4px solid var(--accent); background:#f1f7fd; padding:10px 14px; border-radius:6px; margin:14px 0; font-size:14px; }
+.callout .ct { font-weight:700; margin-bottom:2px; }
+.callout.warning { border-left-color:#b26a00; background:#fdf6ea; }
+.callout.info { border-left-color:var(--accent); background:#f1f7fd; }
+.sub { margin-top:6px; }
+footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); margin-top:56px; padding-top:14px; }
+@media (max-width: 900px) { .wrap { grid-template-columns:1fr; } nav { position:static; height:auto; } main { padding:24px 18px; } }
+@media print { nav { display:none; } .wrap { display:block; } main { padding:0; } h2 { page-break-after:avoid; } pre.code, .tbl { page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">WAAFI API Reference</div>
+  <div class="sub">Money and airtime · v12.4.0966</div>
+  <a href="#overview">1. Overview</a><a href="#conventions">2. Conventions</a><a href="#base-urls">3. Base URLs and clients</a><a href="#request-format">4. Request format</a><a href="#auth">5. Authentication and PIN</a><a href="#card-topup">6. Card top-up</a><a href="#airtime">7. Airtime and bundles</a><a href="#purchases">8. Other purchase operations</a><a href="#wallet">9. Wallet transfers and balances</a><a href="#bank">10. Bank accounts</a><a href="#cards">11. Cards</a><a href="#bills">12. Bills and merchants</a><a href="#remittance">13. Remittance and cross-border</a><a href="#recurring">14. Recurring payments</a><a href="#customer">15. Customer data used by money flows</a><a href="#crypto">16. Crypto wallet</a><a href="#review">17. Review items</a><a href="#appendix">Appendix. Service names and analytics events</a>
+</nav>
+<main>
+<header class="doc">
+  <h1>WAAFI Money and Airtime API Reference</h1>
+  <div class="meta">Application com.safarifone.waafi · Release 12.4.0966 (versionCode 1200040966) · 15 November 2026 · Draft · Internal</div>
+</header>
+<section id="overview"><h2>1. Overview</h2><p>This reference lists the money-related and airtime-related HTTP operations used by the WAAFI Android application. It was compiled by static analysis of the release package: Retrofit interface annotations, string constants, and method bodies. It has not been checked against captured live traffic.</p><div class="sub" id="scope"><h3>Scope</h3><ul><li>Wallet transfers, withdrawals, balances, statements, and merchant payments</li><li>Bank account linking, bank transfers, and cash deposit and withdrawal</li><li>Waafi cards and prepaid cards: request, top-up, withdrawal, PIN, lifecycle</li><li>Airtime vouchers, airtime top-up, bundles, and offers</li><li>Bills, cross-border remittance, recurring payments</li><li>Authentication operations used by money flows (PIN login, PIN change)</li><li>Crypto wallet paths, listed for completeness</li><li>Out of scope: onboarding, KYC, and profile operations, except where a money flow depends on them</li></ul></div><div class="sub" id="confidence"><h3>Confidence levels</h3><div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th><th>Applies to</th></tr></thead><tbody><tr><td>Verified in code</td><td>Method, path, verb, service name and code, and field names as set by the app</td><td>Login, card top-up, prepaid top-up, card list, envelope fields</td></tr><tr><td>Reconstructed</td><td>Full URL built by the app at runtime; JSON nesting and key casing inferred from field names</td><td>All request examples</td></tr><tr><td>Not recovered</td><td>Runtime host selection for the legacy and subscriber clients; HTTP method for the account-opening URLs; which subset of the shared crypto body each call sets; response formats</td><td>See Appendix</td></tr></tbody></table></div></div><div class="sub" id="changes"><h3>Document status</h3><div class="tbl"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Application</td><td>com.safarifone.waafi</td></tr><tr><td>Release</td><td>12.4.0966 (versionCode 1200040966)</td></tr><tr><td>Document date</td><td>15 November 2026</td></tr><tr><td>Status</td><td>Draft for internal review</td></tr><tr><td>Classification</td><td>Internal</td></tr></tbody></table></div></div></section><section id="conventions"><h2>2. Conventions</h2><p>The conventions below apply to every request example in this document.</p><div class="tbl"><table><thead><tr><th>Convention</th><th>Meaning</th></tr></thead><tbody><tr><td><code>&lt;host&gt;</code> and <code>&lt;operator-host&gt;</code></td><td>The operator host selected at runtime. Examples that name <code>proxyv3.waafi.com</code> use the fallback host.</td></tr><tr><td>Sample values</td><td>Illustrative. <code>0000</code>, <code>sample-session</code>, <code>sample-device</code>, and <code>4111111111111111</code> are not live credentials. <code>schemaVersion</code> <code>1.0</code> and <code>channelName</code> <code>MobileApp</code> are values the app sets.</td></tr><tr><td><code>systemInfo</code></td><td><code>systemId</code> and <code>systemSecret</code> are null. The app creates the object and never assigns either field.</td></tr><tr><td>Request blocks</td><td>Show one request at a time. They are not a sequence and they do not authenticate.</td></tr></tbody></table></div></section><section id="base-urls"><h2>3. Base URLs and clients</h2><p>The application uses four Retrofit clients for money features. Each builds its base URL differently. Paths that begin with a slash replace the base path; paths without a slash are appended to it.</p><div class="sub" id="clients"><h3>3.1 Clients</h3><div class="tbl"><table><thead><tr><th>Client</th><th>Used for</th><th>Base URL</th><th>Path style</th></tr></thead><tbody><tr><td>v3 money client</td><td>Wallet, bank, cards REST, bills, remittance, recurring, airtime vouchers</td><td><code>https://&lt;operator-host&gt;/api/</code></td><td>Relative paths, e.g. <code>customer/v1/wallet/balances</code></td></tr><tr><td>Legacy money client</td><td>Service-envelope operations: login, card top-up, card list, transfers, bank, bills</td><td>Runtime-built from <code>getMfsProxyServer()</code> and a decoded path</td><td>Relative paths (<code>cards/v1/card/topup</code>) and host-absolute paths (<code>/api/login</code>)</td></tr><tr><td>Subscriber and telecom client</td><td>Airtime, bundles, offers, eSIM, gifts</td><td>Runtime-built base</td><td>Host-absolute paths beginning with <code>/</code></td></tr><tr><td>Separate SafeParcelable client</td><td>Selected bank, QR, and load-from-card operations</td><td>Runtime-built base</td><td>Relative or host-absolute, per operation</td></tr><tr><td>Bank connect (UAT string)</td><td>Bank link request</td><td><code>https://uatproxy.waafi.com/api</code></td><td>Literal string in the build</td></tr></tbody></table></div></div><div class="sub" id="v3hosts"><h3>3.2 Operator hosts for the v3 client</h3><div class="tbl"><table><thead><tr><th>Check order</th><th>Host</th><th>Base URL</th></tr></thead><tbody><tr><td>1</td><td>evcpluslt.waafi.com</td><td><code>https://evcpluslt.waafi.com/api/</code></td></tr><tr><td>2</td><td>sab-mfsv3.waafi.com</td><td><code>https://sab-mfsv3.waafi.com/api/</code></td></tr><tr><td>3</td><td>zaadv3.waafi.com</td><td><code>https://zaadv3.waafi.com/api/</code></td></tr><tr><td>4</td><td>sahal-mfsv3.waafi.com</td><td><code>https://sahal-mfsv3.waafi.com/api/</code></td></tr><tr><td>Fallback</td><td>proxyv3.waafi.com</td><td><code>https://proxyv3.waafi.com/api/</code></td></tr></tbody></table></div><div class="callout info"><div class="ct">Selection logic</div><div>The client class initializer evaluates four boolean checks on an obfuscated configuration object, in the order above, and uses the first match. If none match, it uses <code>proxyv3</code>. The source of each check is not recovered, so the table gives the order only, not a product-to-host mapping.</div></div></div><div class="sub" id="legacybase"><h3>3.3 Legacy client base</h3><p>The legacy client's base comes from <code>getMfsProxyServer()</code>, which selects a host through a chain of obfuscated checks, plus a path suffix decoded at runtime. The full base is not stored as text in this build, so this document writes it as <code>&lt;legacy-base&gt;</code> and <code>&lt;legacy-host&gt;</code>. Host-absolute paths are fully resolved against <code>&lt;legacy-host&gt;</code>.</p></div><div class="sub" id="resolution"><h3>3.4 Path resolution</h3><div class="tbl"><table><thead><tr><th>Base</th><th>Path</th><th>Resolved URL</th></tr></thead><tbody><tr><td><code>https://proxyv3.waafi.com/api/</code></td><td><code>customer/v1/wallet/balances</code></td><td class="url">`https://proxyv3.waafi.com/api/customer/v1/wallet/balances`</td></tr><tr><td><code>&lt;legacy-base&gt;</code></td><td><code>cards/v1/card/topup</code></td><td class="url">`&lt;legacy-base&gt;cards/v1/card/topup`</td></tr><tr><td><code>&lt;legacy-host&gt;</code></td><td><code>/api/login</code></td><td class="url">`https://&lt;legacy-host&gt;/api/login`</td></tr><tr><td><code>&lt;subscriber-host&gt;</code></td><td><code>/telecom/airtime/purchase</code></td><td class="url">`https://&lt;subscriber-host&gt;/telecom/airtime/purchase`</td></tr></tbody></table></div></div></section><section id="request-format"><h2>4. Request format</h2><div class="sub" id="headers"><h3>4.1 Headers (v3 client)</h3><p>The v3 client's interceptor adds these headers to every request. <code>X-Version</code> is the literal <code>1.0.0</code>. The other header values in the sample are not the live ones, and they will not authenticate a request.</p><pre class="code"><code class="lang-http">GET https://proxyv3.waafi.com/api/customer/v1/wallet/balances HTTP/1.1
+Host: proxyv3.waafi.com
+X-Request-Id: 11111111-2222-3333-4444-555555555555
+X-Channel-Name: sample-channel
+X-Device-Id: sample-device
+X-Timestamp: 1731667200
+X-Signature: sample-signature
+X-Client-Id: sample-client
+X-Version: 1.0.0</code></pre><p>No separate Authorization header was identified on the v3 interceptor. Session handling for v3 requests was not traced.</p></div><div class="sub" id="envelope"><h3>4.2 Service envelope (legacy client)</h3><p>Legacy money operations send a service envelope. The outer object carries <code>requestId</code>, <code>schemaVersion</code>, <code>serviceInfo</code>, <code>systemInfo</code>, and <code>timestamp</code>. <code>serviceInfo</code> holds <code>serviceName</code>, <code>serviceCode</code>, and <code>requestAttributes</code>, which contains the operation's fields.</p><pre class="code"><code class="lang-json">{
+  "requestId": "11111111-2222-3333-4444-555555555555",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "SampleService",
+    "serviceCode": "0000",
+    "requestAttributes": {
+      "IMSI": "636010000000000",
+      "deviceId": "sample-device",
+      "sessionId": "sample-session",
+      "locationInfo": {
+        "mcc": "637",
+        "mnc": "01",
+        "cellid": "1001",
+        "lacid": "2002"
+      }
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><div class="callout info"><div class="ct">Key names</div><div>Keys are the Java field names as they appear in the release. Confirm the on-the-wire JSON against a captured request in a test environment before relying on exact casing or nesting.</div></div><p><code>requestAttributes</code> includes base request fields <code>IMSI</code>, <code>appId</code>, <code>deviceId</code>, <code>deviceIdType</code>, <code>deviceModel</code>, <code>deviceOS</code>, <code>deviceOSVersion</code>, <code>locationInfo</code>, <code>recieverLocationInfo</code> (spelled this way in the build), <code>serviceHeader</code>, <code>sessionId</code>, and <code>userType</code>. An operation sends only the fields it sets.</p></div><div class="sub" id="systeminfo"><h3>4.3 systemInfo</h3><p>Every legacy envelope includes <code>systemInfo</code> with <code>systemId</code> and <code>systemSecret</code>. The application creates this object empty, and no code in the release assigns a value to either field. This document therefore gives no value. The bytes sent depend on how the serializer writes null fields, which was not identified. See review item 17.3.</p></div></section><section id="auth"><h2>5. Authentication and PIN</h2><div class="sub" id="login"><h3>5.1 PIN login (CustomerLogin, 0101)</h3><div class="tbl"><table><thead><tr><th>Method</th><th>URL</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>https://&lt;host&gt;/api/login</td><td>Login with PIN or password (<code>enterPin</code>)</td></tr></tbody></table></div><pre class="code"><code class="lang-http">POST https://&lt;host&gt;/api/login
+Content-Type: application/json
+
+{
+  "requestId": "11111111-2222-3333-4444-555555555555",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "CustomerLogin",
+    "serviceCode": "0101",
+    "requestAttributes": {
+      "authMode": "pin",
+      "userPassword": "0000",
+      "otpCode": "",
+      "IMSI": "636010000000000",
+      "deviceId": "sample-device",
+      "locationInfo": {
+        "mcc": "637",
+        "mnc": "01",
+        "cellid": "1001",
+        "lacid": "2002",
+        "countryName": "Somalia"
+      }
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><div class="tbl"><table><thead><tr><th>Field</th><th>Source</th><th>Notes</th></tr></thead><tbody><tr><td><code>authMode</code></td><td>Set by the app</td><td><code>pin</code> when the entered secret has four or fewer characters; otherwise <code>password</code></td></tr><tr><td><code>userPassword</code></td><td>First input</td><td>The PIN or password</td></tr><tr><td><code>otpCode</code></td><td>Second input</td><td>OTP, when present</td></tr><tr><td><code>IMSI</code>, <code>deviceId</code></td><td>Device</td><td></td></tr><tr><td><code>locationInfo</code></td><td>Cell and preference</td><td><code>mcc</code>, <code>mnc</code>, <code>cellid</code>, <code>lacid</code>, and <code>countryName</code> from preference <code>COUNTRY_NAME_STR</code></td></tr><tr><td><code>serviceName</code>, <code>serviceCode</code></td><td>Constant</td><td><code>CustomerLogin</code> and <code>0101</code></td></tr></tbody></table></div><p>Analytics event: <code>Customer_Login</code>. The response field that stores the session value was not traced.</p><div class="callout info"><div class="ct">Placement of login fields</div><div>The login fields are shown inside <code>requestAttributes</code>, consistent with the other operations. The exact class holding them was not confirmed.</div></div></div><div class="sub" id="session"><h3>5.2 Session reuse</h3><p>There is no separate card login. Money operations read the stored preference <code>SESSION_ID</code> and send it as <code>sessionId</code>. The same session is used for wallet, bank, and card operations.</p><ul><li><code>sessionId</code> is read from preference <code>SESSION_ID</code> before each money operation.</li><li>The v3 client does not add a separate session header in its interceptor.</li></ul></div><div class="sub" id="changepin"><h3>5.3 Change PIN on login (ChangePasswordOnLogin, 2008)</h3><div class="tbl"><table><thead><tr><th>Method</th><th>URL</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>https://&lt;host&gt;/api/changePasswordOnLogin</td><td>Change PIN after login (<code>changePasswordOnLogin</code>)</td></tr></tbody></table></div><pre class="code"><code class="lang-http">POST https://&lt;host&gt;/api/changePasswordOnLogin
+Content-Type: application/json
+
+{
+  "requestId": "22222222-3333-4444-5555-666666666666",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "ChangePasswordOnLogin",
+    "serviceCode": "2008",
+    "requestAttributes": {
+      "sessionId": "sample-session",
+      "oldPIN": "0000",
+      "newPIN": "0000",
+      "confirmPIN": "0000",
+      "deviceId": "sample-device",
+      "IMSI": "636010000000000"
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><p>Analytics event: <code>Change_Password_On_Login</code>.</p></div><div class="sub" id="otherpin"><h3>5.4 Other PIN and authentication operations</h3><p>Version 3 client:</p><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/auth/login</td><td>Account login (v3)</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/auth/logout</td><td>Logout</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/auth/forget/pin</td><td>Forgot PIN</td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/auth/reset/pin</td><td>Reset PIN</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/auth/second-factor</td><td>Second factor</td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/pin</td><td>Change PIN</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/authenticate/device</td><td>Device authentication. Header <code>x-broadband-ip</code>. Body is a string map.</td></tr></tbody></table></div><div class="sub" id="v3authpayloads"><h3>5.5 Version 3 authentication payloads</h3><p>These are flat JSON objects on the v3 client. They are not the legacy service envelope in 5.1. Sample values are illustrative.</p><h3>POST customer/v1/auth/login</h3><pre class="code"><code class="lang-json">{
+  "authMode": "pin",
+  "username": "252600000000",
+  "userPassword": "0000",
+  "otpCode": "",
+  "appId": "WAAFI",
+  "appVersion": "12.4.0966",
+  "userType": "CUSTOMER",
+  "userAgent": "MobileApp",
+  "device": {
+    "deviceId": "sample-device",
+    "deviceIdType": "",
+    "deviceModel": "",
+    "deviceOS": "android",
+    "deviceOSVersion": ""
+  },
+  "locationInformation": {
+    "countryName": "Somalia",
+    "MCC": "637",
+    "MNC": "01",
+    "locationInfoType": 0,
+    "locationType": 0
+  }
+}</code></pre><p><code>appId</code>, <code>appVersion</code>, <code>userType</code>, and <code>userAgent</code> default to <code>WAAFI</code>, <code>12.4.0966</code>, <code>CUSTOMER</code>, and <code>MobileApp</code> when the caller omits them.</p><h3>POST customer/v1/auth/second-factor</h3><pre class="code"><code class="lang-json">{
+  "sessionId": "sample-session",
+  "otpCode": "000000",
+  "locationInformation": {
+    "countryName": "Somalia",
+    "MCC": "637",
+    "MNC": "01",
+    "locationInfoType": 0,
+    "locationType": 0
+  }
+}</code></pre><h3>POST customer/v1/auth/forget/pin</h3><pre class="code"><code class="lang-json">{ "mobileNumber": "252600000000" }</code></pre><h3>PUT customer/v1/auth/reset/pin</h3><pre class="code"><code class="lang-json">{
+  "mobileNumber": "252600000000",
+  "pin": "0000",
+  "newPin": "0000"
+}</code></pre><h3>PUT customer/v1/pin</h3><pre class="code"><code class="lang-json">{
+  "pin": "0000",
+  "newPIN": "0000",
+  "newPINConfirmed": "0000"
+}</code></pre><h3>POST customer/v1/auth/logout</h3><p>No request body.</p><h3>POST customer/v1/authenticate/device</h3><p>Header <code>x-broadband-ip</code>. Body is <code>Map&lt;String, String&gt;</code>. The keys written into that map were not enumerated in this pass.</p></div></div></section><section id="card-topup"><h2>6. Card top-up</h2><p>Two top-up operations exist. They use different service envelopes. Sample values in the bodies are illustrative. <code>schemaVersion</code> is <code>1.0</code> because the app sets that constant. <code>systemId</code> and <code>systemSecret</code> are null because the app never assigns them. <code>channelName</code> <code>MobileApp</code>, <code>cardScheme</code> <code>master</code>, <code>cardType</code> <code>virtual</code>, and <code>paymentMethod</code> <code>mmt_account</code> are literals the app can send.</p><div class="sub" id="topupsum"><h3>6.1 Summary</h3><div class="tbl"><table><thead><tr><th>Operation</th><th>Method</th><th>URL</th><th>Service name / code</th><th>Analytics event</th></tr></thead><tbody><tr><td>Waafi card top-up</td><td><span class="m m-post">POST</span></td><td><code>https://proxyv3.waafi.com/api/cards/v1/card/topup</code></td><td><code>ListCardsByType</code> / <code>0313</code></td><td><code>Card_Topup</code></td></tr><tr><td>Prepaid card top-up</td><td><span class="m m-post">POST</span></td><td><code>https://&lt;operator-host&gt;/prepaidCardTopup</code></td><td><code>PrepaidCardTopup</code> / <code>0316</code></td><td><code>Prepaid_Card_Topup</code></td></tr></tbody></table></div></div><div class="callout warning"><div class="ct">Which client sends the top-up</div><div>The URL in the sample is the version 3 declaration of <code>cards/v1/card/topup</code> on the fallback host. The top-up screen writes the body below and sends it through the older money client. That client's host is not stored as text, so the sample uses the fallback host.</div></div><div class="sub" id="waafitopup"><h3>6.2 Waafi card top-up</h3><div class="tbl"><table><thead><tr><th>Method</th><th>URL</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>https://proxyv3.waafi.com/api/cards/v1/card/topup</td><td>Waafi card top-up (<code>waafiCardTopup</code>). Shown on the fallback host.</td></tr></tbody></table></div><pre class="code"><code class="lang-http">POST https://proxyv3.waafi.com/api/cards/v1/card/topup
+Content-Type: application/json
+
+{
+  "requestId": "33333333-4444-5555-6666-777777777777",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "ListCardsByType",
+    "serviceCode": "0313",
+    "requestAttributes": {
+      "accountId": "ACC-10001",
+      "cardId": "CARD-20002",
+      "description": "Sample card top-up",
+      "amount": "10.00",
+      "accountPIN": "0000",
+      "accountNumber": "252600000000",
+      "paymentMethod": "mmt_account",
+      "channelName": "MobileApp",
+      "sessionId": "sample-session",
+      "IMSI": "636010000000000",
+      "deviceId": "sample-device",
+      "subscriptionId": "252600000000",
+      "locationInfo": {
+        "mcc": "637",
+        "mnc": "01",
+        "cellid": "1001",
+        "lacid": "2002"
+      }
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><div class="tbl"><table><thead><tr><th>Field</th><th>Source</th><th>Notes</th></tr></thead><tbody><tr><td><code>accountId</code></td><td>Selected account, otherwise preference <code>DEFAULT_ACCOUNT</code></td><td></td></tr><tr><td><code>cardId</code></td><td>Selected card</td><td></td></tr><tr><td><code>description</code>, <code>amount</code></td><td>Arguments</td><td><code>amount</code> is sent as a string</td></tr><tr><td><code>accountPIN</code>, <code>accountNumber</code>, <code>paymentMethod</code></td><td>Arguments</td><td>Mapped to fields by name. The order of the five string arguments was not fully confirmed.</td></tr><tr><td><code>channelName</code></td><td>Fixed</td><td><code>MobileApp</code></td></tr><tr><td><code>sessionId</code></td><td>Preference <code>SESSION_ID</code></td><td></td></tr><tr><td><code>IMSI</code>, <code>deviceId</code>, <code>locationInfo</code></td><td>Device</td><td></td></tr><tr><td><code>subscriptionId</code></td><td>Current phone number</td><td></td></tr></tbody></table></div><p>Analytics event: <code>Card_Topup</code>. The inner <code>serviceHeader</code> is not set by this operation.</p><div class="callout warning"><div class="ct">Service name mismatch</div><div>Immediately before dispatch, this operation sets <code>serviceName</code> to <code>ListCardsByType</code> and <code>serviceCode</code> to <code>0313</code>. Those values belong to the card list operation (6.4). The same two literals also appear in <code>prepaidCardWithdrawImpl</code> (6.5). No conditional was found between building the top-up body and writing these literals. The analytics event on the same method is <code>Card_Topup</code>, which suggests the envelope was copied from the list operation. Compare the <code>serviceName</code> and <code>serviceCode</code> of a failing request with the values above before deciding how the server routes it.</div></div></div><div class="sub" id="prepaidtopup"><h3>6.3 Prepaid card top-up</h3><div class="tbl"><table><thead><tr><th>Method</th><th>URL</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>https://&lt;operator-host&gt;/prepaidCardTopup</td><td>Prepaid card top-up (<code>prepaidCardTopup</code>)</td></tr></tbody></table></div><pre class="code"><code class="lang-http">POST https://&lt;operator-host&gt;/prepaidCardTopup
+Content-Type: application/json
+
+{
+  "requestId": "44444444-5555-6666-7777-888888888888",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "PrepaidCardTopup",
+    "serviceCode": "0316",
+    "requestAttributes": {
+      "sessionId": "sample-session",
+      "IMSI": "636010000000000",
+      "deviceId": "sample-device",
+      "locationInfo": {
+        "mcc": "637",
+        "mnc": "01",
+        "cellid": "1001",
+        "lacid": "2002"
+      },
+      "accountId": "ACC-10001",
+      "bankAccountNo": "0010000001",
+      "bankPIN": "0000",
+      "bankPAN": "4111111111111111",
+      "partnerUID": "PARTNER-SAMPLE",
+      "cardScheme": "master",
+      "cardType": "virtual",
+      "cardNumber": "4111111111111111",
+      "cvv": "000",
+      "subscriptionId": "252600000000",
+      "paymentMethod": "mmt_account",
+      "txAmount": "10.00",
+      "currency": "USD",
+      "cardNo": "411111******1111",
+      "description": "Sample prepaid top-up",
+      "serviceHeader": {
+        "serviceName": "PrepaidCardTopup",
+        "serviceCode": "0316",
+        "accountId": "ACC-10001",
+        "authorizationRequired": "0",
+        "chargingRequired": "0",
+        "isMultiCurrencyEnabled": "0",
+        "productID": "1",
+        "validForUnverifiedSubs": "1"
+      }
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><div class="tbl"><table><thead><tr><th>Field</th><th>Source</th><th>Notes</th></tr></thead><tbody><tr><td><code>cardScheme</code></td><td>Literal <code>master</code>, or the card's scheme</td><td></td></tr><tr><td><code>cardType</code></td><td>Literal <code>virtual</code>, or the card's type</td><td></td></tr><tr><td><code>paymentMethod</code></td><td>Literal <code>mmt_account</code> or <code>bank_account</code></td><td></td></tr><tr><td><code>cardNo</code></td><td>Masked card number</td><td></td></tr><tr><td><code>currency</code></td><td>Account currency name</td><td></td></tr><tr><td><code>serviceHeader.isMultiCurrencyEnabled</code></td><td>Preference <code>IS_MULTI_CURRENCY_ENABLED</code></td><td></td></tr><tr><td><code>serviceHeader.productID</code></td><td>Preference <code>PRODUCT_ID</code></td><td></td></tr><tr><td><code>serviceHeader.authorizationRequired</code>, <code>chargingRequired</code></td><td>Literal <code>0</code></td><td></td></tr><tr><td><code>serviceHeader.validForUnverifiedSubs</code></td><td>Literal <code>1</code></td><td></td></tr></tbody></table></div><p>Analytics event: <code>Prepaid_Card_Topup</code>. Both <code>serviceInfo</code> and <code>serviceHeader</code> carry <code>PrepaidCardTopup</code> and <code>0316</code>, so this operation is internally consistent.</p></div><div class="sub" id="cardlist"><h3>6.4 Card list (ListCardsByType, 0313)</h3><div class="tbl"><table><thead><tr><th>Method</th><th>URL</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>https://&lt;operator-host&gt;/listCardsByType</td><td>List cards by type (<code>listCardsByType</code>)</td></tr></tbody></table></div><pre class="code"><code class="lang-http">POST https://&lt;operator-host&gt;/listCardsByType
+Content-Type: application/json
+
+{
+  "requestId": "55555555-6666-7777-8888-999999999999",
+  "schemaVersion": "1.0",
+  "serviceInfo": {
+    "serviceName": "ListCardsByType",
+    "serviceCode": "0313",
+    "requestAttributes": {
+      "sessionId": "sample-session",
+      "IMSI": "636010000000000",
+      "deviceId": "sample-device"
+    }
+  },
+  "systemInfo": {
+    "systemId": null,
+    "systemSecret": null
+  },
+  "timestamp": "1731667200000"
+}</code></pre><p>This is the operation that owns <code>ListCardsByType</code> and <code>0313</code>. The operation-specific fields were not enumerated.</p></div><div class="sub" id="copy"><h3>6.5 Where ListCardsByType / 0313 appears</h3><div class="tbl"><table><thead><tr><th>Method in the app</th><th>Operation actually sent</th><th>Service envelope</th></tr></thead><tbody><tr><td><code>listCardsByTypeImpl</code></td><td>Card list</td><td><code>ListCardsByType</code> / <code>0313</code>. This is the intended use.</td></tr><tr><td><code>waafiCardTopupImpl</code></td><td>Waafi card top-up</td><td><code>ListCardsByType</code> / <code>0313</code>, with event <code>Card_Topup</code></td></tr><tr><td><code>prepaidCardWithdrawImpl</code></td><td>Prepaid card withdrawal</td><td><code>ListCardsByType</code> / <code>0313</code>, with event <code>Prepaid_Card_Withdraw</code></td></tr></tbody></table></div></div></section><section id="airtime"><h2>7. Airtime and bundles</h2><div class="sub" id="airtimev3"><h3>7.1 Airtime vouchers</h3><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/airtime/v1/vouchers/batches</td><td>Airtime voucher batches</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/airtime/v1/vouchers/buy</td><td>Buy airtime voucher</td></tr></tbody></table></div><h3>POST airtime/v1/vouchers/buy</h3><pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "mobileNumber": "252600000000",
+  "voucherCurrency": "USD",
+  "voucherValue": "10.00"
+}</code></pre><p><code>GET airtime/v1/vouchers/batches</code> has no query parameters and no body.</p></div><div class="sub" id="airtimesub"><h3>7.2 Airtime top-up, recharge, and bundles (subscriber client)</h3><p>Paths begin with <code>/</code>, so each one replaces the base path of the subscriber client. The base host is built at runtime. Example form: <code>https://&lt;subscriber-host&gt;/telecom/airtime/purchase</code>.</p><div class="tbl"><table><thead><tr><th>Method</th><th>Path</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td>/telecom/airtime/purchase</td><td>Airtime top-up (telecomRecharge)</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/subscriber/airtime/balance</td><td>Airtime balance</td></tr><tr><td><span class="m m-post">POST</span></td><td>/subscribers/account/recharge/hpp</td><td>Account recharge (rechargeAccount)</td></tr><tr><td><span class="m m-post">POST</span></td><td>/subscribers/account/sharebalance</td><td>Share balance</td></tr><tr><td><span class="m m-get">GET</span></td><td>/subscribers/call/recharges</td><td>Recharge history</td></tr><tr><td><span class="m m-post">POST</span></td><td>/subscribers/bundle/purchase/hpp</td><td>Bundle purchase (purchaseBundle)</td></tr><tr><td><span class="m m-post">POST</span></td><td>/telecom/bundle/purchase</td><td>Telecom bundle purchase (purchaseBundleTelecom)</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/bundle/categories</td><td>Bundle categories</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/offers</td><td>Offered bundles</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/subscriber/bundles</td><td>Subscribed bundles</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/subscriber/maamuus</td><td>Maamuus offers</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/subscriber/specialOffers</td><td>Special offers</td></tr><tr><td><span class="m m-get">GET</span></td><td>/subscribers/bundles</td><td>Subscriber bundles</td></tr><tr><td><span class="m m-get">GET</span></td><td>/offer/bundles</td><td>Offer bundles</td></tr><tr><td><span class="m m-get">GET</span></td><td>/telecom/intl/products</td><td>International products</td></tr><tr><td><span class="m m-post">POST</span></td><td>/telecom/intl/product-price?</td><td>International product price. Annotation value literally ends in <code>?</code>.</td></tr><tr><td><span class="m m-get">GET</span></td><td>/subscribers/account/balance</td><td>Account balance</td></tr><tr><td><span class="m m-post">POST</span></td><td>/money/transfers/record</td><td>Report money transfer record</td></tr><tr><td><span class="m m-post">POST</span></td><td>/payments/recurring/transactions/history</td><td>Recurring payment history (subscriber client)</td></tr></tbody></table></div><p>The subscriber client sends <code>Authorization</code> on these calls. The value is a bearer token held by the app. No sample token is given here.</p><h3>POST /telecom/airtime/purchase and POST /subscribers/account/recharge/hpp</h3><p>Both use the same body type.</p><pre class="code"><code class="lang-json">{
+  "subscriptionId": "252600000000",
+  "receiverNumber": "252600000001",
+  "friendSubscriptionId": "",
+  "accountId": "ACC-10001",
+  "deviceId": "sample-device",
+  "type": "",
+  "rechargeAmount": 10.0,
+  "currencyCode": "USD",
+  "bcid": "",
+  "paymentInfo": {
+    "paymentMethod": "mmt_account",
+    "securityCode": "0000",
+    "chargesCurrencyId": "",
+    "amount": "10.00"
+  }
+}</code></pre><h3>POST /telecom/bundle/purchase</h3><pre class="code"><code class="lang-json">{
+  "subscriptionId": "252600000000",
+  "receiverSubscriptionId": "252600000001",
+  "friendSubscriptionId": "",
+  "accountId": "ACC-10001",
+  "deviceId": "sample-device",
+  "bundleId": 1,
+  "productCode": "",
+  "type": "",
+  "rechargeAmount": 10.0,
+  "currencyCode": "USD",
+  "paymentInfo": {
+    "paymentMethod": "mmt_account",
+    "securityCode": "0000"
+  }
+}</code></pre><h3>POST /subscribers/bundle/purchase/hpp</h3><pre class="code"><code class="lang-json">{
+  "subscriptionId": "252600000000",
+  "receiverNumber": "252600000001",
+  "bundleId": "1",
+  "mcc": "637",
+  "type": "",
+  "paymentInfo": {
+    "paymentMethod": "mmt_account",
+    "securityCode": "0000",
+    "chargesCurrencyId": ""
+  }
+}</code></pre><h3>POST /subscribers/account/sharebalance</h3><pre class="code"><code class="lang-json">{
+  "subscriptionId": "252600000000",
+  "receiverSubscriptionId": "252600000001",
+  "amount": "10.00"
+}</code></pre><h3>POST /telecom/intl/product-price?</h3><p>The path literal includes the trailing <code>?</code>. Query parameters on the method are <code>subscriptionId</code>, <code>productCode</code>, and <code>deviceId</code>. Body:</p><pre class="code"><code class="lang-json">{
+  "productCode": "SAMPLE",
+  "srcAmountInfo": { "amount": 10.0, "currencyCode": "USD" }
+}</code></pre><h3>POST /money/transfers/record</h3><pre class="code"><code class="lang-json">{
+  "payload": {
+    "subscriptionId": "252600000000",
+    "deviceId": "sample-device",
+    "transferId": 0,
+    "amount": 10.0,
+    "charges": 0.0,
+    "currency": "USD",
+    "countryId": 0,
+    "countryName": "Somalia",
+    "serviceName": "",
+    "serviceCode": "",
+    "statusId": 0
+  }
+}</code></pre><h3>POST /payments/recurring/transactions/history</h3><p>The body type is the shared legacy envelope object. Operation-specific fields were not set on a dedicated class.</p><h3>GET query parameters</h3><div class="tbl"><table><thead><tr><th>Path</th><th>Query</th></tr></thead><tbody><tr><td>/telecom/subscriber/airtime/balance</td><td><code>subscriptionId</code>, <code>deviceId</code></td></tr><tr><td>/subscribers/account/balance</td><td><code>subscriptionId</code></td></tr><tr><td>/subscribers/call/recharges</td><td><code>subscriptionId</code>, <code>startDate</code>, <code>endDate</code>, <code>startIndex</code>, <code>endIndex</code></td></tr><tr><td>/telecom/bundle/categories</td><td><code>subscriptionId</code>, <code>deviceId</code>, <code>isIntl</code></td></tr><tr><td>/telecom/offers, /telecom/subscriber/bundles, /telecom/subscriber/maamuus, /telecom/subscriber/specialOffers</td><td><code>subscriptionId</code>, <code>deviceId</code></td></tr><tr><td>/subscribers/bundles</td><td><code>subscriptionId</code></td></tr><tr><td>/offer/bundles</td><td><code>subscriptionId</code>, <code>mcc</code></td></tr><tr><td>/telecom/intl/products</td><td><code>subscriptionId</code>, <code>receiverSubscriptionId</code>, <code>deviceId</code>, <code>countryCodeIso</code></td></tr></tbody></table></div></div></section><section id="purchases"><h2>8. Other purchase operations</h2><p>The following operations charge or move value, but are not wallet, bank, card, or airtime. They use the subscriber client, so paths begin with <code>/</code>.</p><div class="tbl"><table><thead><tr><th>Method</th><th>Path</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td>/esim/categories</td><td>eSIM categories</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/numbers</td><td>eSIM numbers</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/purchase</td><td>Purchase eSIM number</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/book</td><td>Book eSIM number</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/purchase/history</td><td>eSIM purchase history</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/intl/countries</td><td>International eSIM countries</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/intl/regions</td><td>International eSIM regions</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/intl/global/packages</td><td>Global packages</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/intl/packages</td><td>International packages</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/intl/purchase</td><td>International purchase. Same path is declared for purchaseIntlESimNumber and rechargeIntlESimNumber.</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/intl/topups/{iccid}</td><td>International top-up list</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/intl/usage/{iccid}</td><td>International usage</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/golis/numbers</td><td>Golis eSIM numbers</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/golis/purchase</td><td>Golis eSIM purchase</td></tr><tr><td><span class="m m-get">GET</span></td><td>/esim/telesom/numbers</td><td>Telesom eSIM numbers</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/telesom/purchase</td><td>Telesom eSIM purchase</td></tr><tr><td><span class="m m-post">POST</span></td><td>/esim/toggle-waafi-call</td><td>Waafi call roaming toggle</td></tr><tr><td><span class="m m-get">GET</span></td><td>/gifts</td><td>Gift list</td></tr><tr><td><span class="m m-post">POST</span></td><td>/gifts/send</td><td>Send gift</td></tr><tr><td><span class="m m-get">GET</span></td><td>/gifts/points/balance</td><td>Gift points balance</td></tr><tr><td><span class="m m-post">POST</span></td><td>/gifts/points/exchange</td><td>Exchange gift points</td></tr><tr><td><span class="m m-get">GET</span></td><td>/gifts/transactions</td><td>Gift transactions</td></tr><tr><td><span class="m m-get">GET</span></td><td>/gifts/charges/advice</td><td>Gift advice of charge</td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>These calls send <code>Authorization</code>. The value is a bearer token held by the app. Samples use empty or placeholder values.</p>
+<h3>POST /esim/book</h3>
+<pre class="code"><code class="lang-json">{
+  "payload": {
+    "callSub": "252600000000",
+    "partner": "",
+    "userId": ""
+  }
+}</code></pre>
+<h3>POST /esim/purchase, /esim/golis/purchase, /esim/telesom/purchase, and one declaration of /esim/intl/purchase</h3>
+<pre class="code"><code class="lang-json">{
+  "payload": {
+    "subscriptionId": "252600000000",
+    "callSub": "252600000000",
+    "username": "",
+    "firstName": "",
+    "middleName": "",
+    "secondName": "",
+    "lastName": "",
+    "motherName": "",
+    "gender": "",
+    "dob": "",
+    "image": "",
+    "macAddress": "",
+    "packageId": "",
+    "orderType": "",
+    "price": 0,
+    "quantity": 1,
+    "paymentInfo": {
+      "accountId": "ACC-10001",
+      "currencyId": 0,
+      "paymentMethod": "mmt_account",
+      "securityCode": "0000"
+    }
+  }
+}</code></pre>
+<h3>POST /esim/intl/purchase (second declaration)</h3>
+<pre class="code"><code class="lang-json">{
+  "payload": {
+    "subscriptionId": "252600000000",
+    "packageId": "",
+    "iccid": "",
+    "quantity": 1,
+    "price": 0,
+    "description": "",
+    "transactionType": "",
+    "orderType": "",
+    "paymentInfo": {
+      "accountId": "ACC-10001",
+      "currencyId": 0,
+      "paymentMethod": "mmt_account",
+      "securityCode": "0000"
+    }
+  }
+}</code></pre>
+<h3>POST /esim/intl/packages</h3>
+<pre class="code"><code class="lang-json">{
+  "payload": {
+    "countryCode": "SO",
+    "regionCode": "",
+    "packageType": "",
+    "partner": "",
+    "limit": "20"
+  }
+}</code></pre>
+<h3>POST /esim/toggle-waafi-call</h3>
+<pre class="code"><code class="lang-json">{ "payload": { "callsub": "252600000000", "state": true } }</code></pre>
+<h3>POST /gifts/send</h3>
+<pre class="code"><code class="lang-json">{
+  "payload": {
+    "giftId": 1,
+    "quantity": 1,
+    "receiverSubscriptionId": "252600000001",
+    "paymentInfo": {
+      "currencyId": 0,
+      "paymentMethod": "mmt_account",
+      "securityCode": "0000"
+    }
+  }
+}</code></pre>
+<h3>POST /gifts/points/exchange</h3>
+<pre class="code"><code class="lang-json">{ "payload": { "points": 0, "currencyId": 0 } }</code></pre>
+<h3>GET query parameters</h3>
+<div class="tbl"><table><thead><tr><th>Path</th><th>Query</th></tr></thead><tbody>
+<tr><td>/esim/golis/numbers, /esim/telesom/numbers</td><td><code>numberType</code>, <code>category</code></td></tr>
+<tr><td>/gifts</td><td><code>next</code></td></tr>
+<tr><td>/gifts/charges/advice</td><td><code>transactionType</code>, <code>points</code>, <code>currencyId</code></td></tr>
+</tbody></table></div>
+<p>The other GET paths in this section take no query parameters. <code>iccid</code> is a path parameter on the international top-up and usage calls.</p>
+</section><section id="wallet"><h2>9. Wallet transfers and balances</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/wallet/balances</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/wallet/transfer</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/wallet/withdraw</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/interwallet</td><td>Inter-wallet transfer</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/wallet/merchant</td><td>Merchant payment</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/wallet/exchange/merchant</td><td>Merchant exchange</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/transfer/charges</td><td>Fee quote for a wallet transfer</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/exchange/merchant/rates</td><td>Merchant exchange rates</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/reports/wallet/statements</td><td>Wallet statement</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/status/{subscriberId}</td><td>Account status lookup</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/verify/mobile/{subscriberId}</td><td>Mobile verification lookup</td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>GET <code>customer/v1/wallet/balances</code>, <code>customer/v1/status/{subscriberId}</code>, and <code>customer/v1/verify/mobile/{subscriberId}</code> have no body. The last two take the subscriber id in the path.</p>
+<h3>POST customer/v1/wallet/transfer</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "mobileNumber": "252600000001",
+  "amount": "10.00"
+}</code></pre>
+<h3>POST customer/v1/wallet/withdraw</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "agentUID": "",
+  "amount": "10.00",
+  "currency": "USD",
+  "remarks": ""
+}</code></pre>
+<h3>POST customer/v1/interwallet</h3>
+<pre class="code"><code class="lang-json">{
+  "fromAccountId": "ACC-10001",
+  "toAccountId": "ACC-10002",
+  "amount": "10.00"
+}</code></pre>
+<h3>POST customer/v1/wallet/merchant</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "merchantUID": "",
+  "amount": "10.00",
+  "reason": ""
+}</code></pre>
+<h3>POST customer/v1/wallet/exchange/merchant</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "partnerUID": "",
+  "dstCurrencyCode": "USD",
+  "exchangeRate": "1",
+  "exchangeTXAmount": "10.00",
+  "remarks": ""
+}</code></pre>
+<h3>GET customer/v1/exchange/merchant/rates</h3>
+<p>Query: <code>amount</code>, <code>partnerUID</code>, <code>sourceCurrencyCode</code>, <code>targetCurrencyCode</code>. No body.</p>
+<h3>POST customer/v1/transfer/charges</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "txAmount": "10.00",
+  "currencyCode": "USD",
+  "chargeServiceCode": ""
+}</code></pre>
+<h3>POST customer/v1/reports/wallet/statements</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "startDate": "2026-01-01",
+  "endDate": "2026-01-31",
+  "filteredMobileNo": "",
+  "limit": 20,
+  "offset": 0,
+  "sendOverEmail": false
+}</code></pre>
+</section><section id="bank"><h2>10. Bank accounts</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/accounts</td><td>Linked bank accounts</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/account</td><td>Single bank account</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/balance</td><td>Bank balance</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/accounts/connect</td><td>Start bank account link</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/accounts/connect/confirm</td><td>Confirm bank account link</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/account-to-account</td><td>Bank-to-bank transfer</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/account-to-account/confirm</td><td>Confirm bank-to-bank transfer</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/deposit</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/withdraw</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/express</td><td>Bank express payment</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/cash/deposit</td><td>Cash deposit</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/cash/withdraw</td><td>Cash withdrawal</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/pin/change</td><td>Bank PIN change</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/bank/v1/reports/statements</td><td>Bank statement</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/banks</td><td>Bank list</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/bank</td><td>Bank beneficiaries</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/bank</td><td>Add bank beneficiary</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/bank/transactions/{beneficiaryBankAccount}</td><td>Beneficiary transactions</td></tr><tr><td><span class="m m-delete">DELETE</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/bank/{id}</td><td>Remove bank beneficiary</td></tr></tbody></table></div><div class="sub" id="onboard"><h3>10.2 Account opening URLs</h3><p>These URLs are stored as complete strings. The HTTP method was not recovered, so none is shown.</p><div class="tbl"><table><thead><tr><th>URL</th><th>Purpose</th></tr></thead><tbody><tr><td class="url">https://salaaminterface.waafi.com/api/WaafiOpenAccount</td><td>Account opening</td></tr><tr><td class="url">https://salaaminterface.waafi.com/api/WaafiOpenAccount/OpenAccount</td><td>Open account</td></tr><tr><td class="url">https://salaaminterface.waafi.com/api/WaafiOpenAccount/OpenAccountStatus</td><td>Open account status</td></tr><tr><td class="url">https://salaaminterface.waafi.com/api/WaafiOpenAccount/UploadDocuments</td><td>Upload documents</td></tr><tr><td class="url">https://onboarding.banksalaam.com/api/WaafiOpenAccount</td><td>Account opening</td></tr><tr><td class="url">https://onboarding.banksalaam.com/api/WaafiOpenAccount/OpenAccount</td><td>Open account</td></tr><tr><td class="url">https://onboarding.banksalaam.com/api/WaafiOpenAccount/OpenAccountStatus</td><td>Open account status</td></tr><tr><td class="url">https://onboarding.banksalaam.com/api/WaafiOpenAccount/UploadDocuments</td><td>Upload documents</td></tr><tr><td class="url">https://onboarding.banksalaam.com/api/WaafiOpenAccount/getAccountType</td><td>Account type lookup</td></tr><tr><td class="url">https://darasalaamonboarding.waafi.com/api/WaafiOpenAccount</td><td>Account opening</td></tr><tr><td class="url">https://darasalaamonboarding.waafi.com/api/WaafiOpenAccount/OpenAccount</td><td>Open account</td></tr><tr><td class="url">https://darasalaamonboarding.waafi.com/api/WaafiOpenAccount/OpenAccountStatus</td><td>Open account status</td></tr><tr><td class="url">https://darasalaamonboarding.waafi.com/api/WaafiOpenAccount/UploadDocuments</td><td>Upload documents</td></tr><tr><td class="url">https://acco.agrobank.so/api/WaafiOpenAccount</td><td>Account opening</td></tr><tr><td class="url">https://acco.agrobank.so/api/WaafiOpenAccount/OpenAccount</td><td>Open account</td></tr><tr><td class="url">https://acco.agrobank.so/api/WaafiOpenAccount/OpenAccountStatus</td><td>Open account status</td></tr><tr><td class="url">https://acco.agrobank.so/api/WaafiOpenAccount/UploadDocuments</td><td>Upload documents</td></tr></tbody></table></div><p>Host only, no path in the build: <code>https://onboarding.banksalaam.com</code>, <code>https://salaam-pl-onboarding.waafi.com</code>, <code>https://waafi-bank-onboarding.waafi.com</code>.</p></div>
+<h3>Payloads</h3>
+<p>GET <code>bank/v1/account</code> takes query <code>bankAccountNumber</code> and <code>partnerId</code>. GET <code>bank/v1/accounts</code>, <code>customer/v1/banks</code>, and <code>customer/v1/beneficiaries/bank</code> have no query and no body. DELETE <code>customer/v1/beneficiaries/bank/{id}</code> takes the id in the path. The account-opening URLs in 10.2 are stored as complete strings. This client does not declare a method or a body for them.</p>
+<h3>POST bank/v1/balance</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "beneficiaryAccount": "",
+  "bankAccountPan": "",
+  "bankAccountPin": "0000"
+}</code></pre>
+<h3>POST bank/v1/accounts/connect</h3>
+<pre class="code"><code class="lang-json">{
+  "bankPartnerId": "",
+  "beneficiaryAccount": "",
+  "bankAccountPIN": "0000",
+  "localMobileNo": "252600000000",
+  "fullName": "",
+  "email": "",
+  "remarks": ""
+}</code></pre>
+<h3>POST bank/v1/accounts/connect/confirm</h3>
+<pre class="code"><code class="lang-json">{
+  "bankPartnerId": "",
+  "bankRequestId": "",
+  "otp": "000000",
+  "remarks": ""
+}</code></pre>
+<h3>POST bank/v1/account-to-account</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "bankAccountNumber": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "beneficiaryBankAccountNumber": "",
+  "biometricImage": "",
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/account-to-account/confirm</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "bankAccountNumber": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "beneficiaryBankAccountNumber": "",
+  "otp": "000000",
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/deposit</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "beneficiaryAccount": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "isSelfDeposit": true,
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/withdraw</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "beneficiaryAccount": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/express</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "bankAccountNo": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "bankPartnerId": "",
+  "bankPartnerUID": "",
+  "receiverMobile": "252600000001",
+  "receiverPartnerUID": "",
+  "receivingPartnerUID": "",
+  "isInternetwork": false,
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/cash/deposit and POST bank/v1/cash/withdraw</h3>
+<p>Both use the same body type.</p>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "bankAccountNumber": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "counterId": "",
+  "description": ""
+}</code></pre>
+<h3>POST bank/v1/pin/change</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "beneficiaryAccount": "",
+  "bankAccountPAN": "",
+  "bankAccountPIN": "0000",
+  "bankAccountNewPIN": "0000",
+  "bankAccountNewPINConfirmed": "0000"
+}</code></pre>
+<h3>POST bank/v1/reports/statements</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "BankAccountId": "",
+  "bankPartnerId": "",
+  "pan": "",
+  "bankPIN": "0000",
+  "filteredMobileNo": "",
+  "startDate": "2026-01-01",
+  "endDate": "2026-01-31",
+  "limit": 20,
+  "offset": 0,
+  "sendOverEmail": false
+}</code></pre>
+<p><code>BankAccountId</code> is capitalized in the model. The other keys are camel case.</p>
+<h3>POST customer/v1/beneficiaries/bank</h3>
+<pre class="code"><code class="lang-json">{
+  "name": "",
+  "beneficiaryBan": "",
+  "beneficiaryMobile": "252600000001"
+}</code></pre>
+</section><section id="cards"><h2>11. Cards</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card</td><td>Request a Waafi card</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/charges</td><td>Card fee quote</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/delivery-options</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/physical/activate</td><td>Activate physical card</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/physical/{cardId}/toggle</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/pin</td><td>Set card PIN</td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/pin</td><td>Change card PIN</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/print</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/stop</td><td>Block card</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/topup</td><td>Declared on this client, but not the call the Waafi card top-up screen sends. See 6.2.</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/unstop</td><td>Unblock card</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/withdraw</td><td>Prepaid card withdrawal</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}</td><td></td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/delivery-option</td><td></td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/details</td><td></td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/digitize</td><td>Tokenize (digital wallet)</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/replace</td><td>Replace card</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/statement/pdf</td><td>Card statement PDF</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/card/{cardId}/transactions</td><td>Card transactions</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/customer/{subscriberId}/cards</td><td>Cards for a subscriber</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/cards/v1/locations</td><td>Card service locations</td></tr></tbody></table></div><p>Waafi card top-up and prepaid card top-up are in section 6.</p>
+<h3>Payloads</h3>
+<p>GET <code>cards/v1/card/{cardId}/statement/pdf</code> takes query <code>start_date</code> and <code>end_date</code>. GET <code>cards/v1/card/{cardId}/transactions</code> takes query <code>page</code> and <code>per_page</code>. GET <code>cards/v1/card/{cardId}</code>, <code>details</code>, <code>digitize</code>, <code>physical/{cardId}/toggle</code>, and <code>customer/{subscriberId}/cards</code> take the id in the path and have no body. GET <code>cards/v1/card/delivery-options</code> and <code>cards/v1/locations</code> have no query and no body.</p>
+<h3>POST cards/v1/card</h3>
+<pre class="code"><code class="lang-json">{
+  "accountNumber": "",
+  "accountPin": "0000",
+  "accountCurrency": "USD",
+  "accountType": "",
+  "scheme": "",
+  "type": ""
+}</code></pre>
+<h3>POST cards/v1/card/charges</h3>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "subscriptionId": "252600000000",
+  "deviceId": "sample-device",
+  "serviceName": "",
+  "amount": 0
+}</code></pre>
+<h3>POST cards/v1/card/physical/activate</h3>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "subscriptionId": "252600000000",
+  "deviceId": "sample-device",
+  "newPin": "0000"
+}</code></pre>
+<h3>POST cards/v1/card/pin and PUT cards/v1/card/pin</h3>
+<p>Both use the same body type.</p>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "pin": "0000",
+  "oldPin": "0000",
+  "newPin": "0000"
+}</code></pre>
+<h3>POST cards/v1/card/print</h3>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "subscriptionId": "252600000000",
+  "deviceId": "sample-device",
+  "branchId": "",
+  "addressLine": ""
+}</code></pre>
+<h3>POST cards/v1/card/stop</h3>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "reason": "",
+  "reasonCode": "",
+  "tempBlock": ""
+}</code></pre>
+<h3>POST cards/v1/card/unstop</h3>
+<pre class="code"><code class="lang-json">{ "cardId": "" }</code></pre>
+<h3>POST cards/v1/card/topup</h3>
+<p>This is the v3 declaration. The screen flow in section 6 uses the legacy envelope instead.</p>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "accountNumber": "",
+  "accountPIN": "0000",
+  "cardId": "",
+  "amount": "10.00",
+  "paymentMethod": "",
+  "description": ""
+}</code></pre>
+<h3>POST cards/v1/card/withdraw</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "cardId": "",
+  "amount": "10.00",
+  "paymentMethod": "",
+  "description": ""
+}</code></pre>
+<h3>PUT cards/v1/card/{cardId}/delivery-option</h3>
+<pre class="code"><code class="lang-json">{
+  "cardId": "",
+  "deliveryOption": "",
+  "agentName": "",
+  "agentContact": ""
+}</code></pre>
+<h3>POST cards/v1/card/{cardId}/replace</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "accountPin": "0000",
+  "serviceName": ""
+}</code></pre>
+</section><section id="bills"><h2>12. Bills and merchants</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/categories</td><td>Biller categories</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/billers</td><td>Billers</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/bills/query</td><td>Query bill</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/bills/pay/full</td><td>Pay bill in full</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/bills/pay/partial</td><td>Pay bill partially</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/beneficiaries</td><td>Biller beneficiaries</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/beneficiaries/add</td><td>Add biller beneficiary</td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/billing/v1/beneficiaries/update</td><td>Update biller beneficiary</td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>GET <code>billing/v1/categories</code> and <code>billing/v1/beneficiaries</code> have no query and no body. GET <code>billing/v1/billers</code> takes query <code>categoryId</code>. GET <code>billing/v1/bills/query</code> takes query <code>billerUID</code> and <code>billId</code>.</p>
+<h3>POST billing/v1/bills/pay/full and POST billing/v1/bills/pay/partial</h3>
+<p>Both use the same body type. <code>billDetails</code> is a list of bill rows.</p>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "sourceAccountType": "",
+  "billerUID": "",
+  "billId": "",
+  "billTo": "",
+  "txAmount": "10.00",
+  "paidAt": "",
+  "banAccountNo": "",
+  "banPAN": "",
+  "banPIN": "0000",
+  "bankPartnerId": "",
+  "bankPartnerUID": "",
+  "billDetails": [
+    {
+      "billId": "",
+      "billNumber": "",
+      "billReference": "",
+      "billTo": "",
+      "amount": "10.00",
+      "currency": "USD",
+      "description": "",
+      "dueDate": "",
+      "academicYear": "",
+      "reason": "",
+      "status": "",
+      "partialPayAllowed": "",
+      "isOverPayAllowed": false
+    }
+  ]
+}</code></pre>
+<h3>POST billing/v1/beneficiaries/add</h3>
+<pre class="code"><code class="lang-json">{
+  "billerUID": "",
+  "billId": "",
+  "shortName": ""
+}</code></pre>
+<h3>PUT billing/v1/beneficiaries/update</h3>
+<pre class="code"><code class="lang-json">{
+  "beneficiaryId": "",
+  "billId": "",
+  "shortName": "",
+  "statusId": "",
+  "isDelete": "false"
+}</code></pre>
+</section><section id="remittance"><h2>13. Remittance and cross-border</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/remittance</td><td>Send remittance</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/transfer/charges</td><td>Remittance fee quote</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/delivery/options</td><td>Delivery options</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/load/from/mno</td><td>Load from mobile network operator</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/p2p/card</td><td>Card-to-card transfer</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/mmt/merchant</td><td>Merchant payment, cross-border</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/mmt/wallet</td><td>Wallet payment, cross-border</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/receiverInfo/{merchantUID}</td><td>Receiver lookup by merchant</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/crossborder/v1/receiverInfo/{subscriberId}</td><td>Receiver lookup by subscriber</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/merchant/partners</td><td>Merchant partners</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/partner/{partnerId}</td><td>Partner details</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/tmtPartners</td><td>Remittance partners</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/remittance</td><td>Remittance beneficiaries</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/remittance</td><td>Add remittance beneficiary</td></tr><tr><td><span class="m m-delete">DELETE</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/beneficiaries/remittance/{id}</td><td>Remove remittance beneficiary</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/payment/delivery/options/{countryId}</td><td></td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/payment/processors/{countryId}</td><td></td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/reports/remittance/statements</td><td>Remittance statement</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/reports/vowpay/receipt</td><td>Receipt</td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>The same path is declared more than once, with a different body type on each declaration. The samples below are those types. GET <code>crossborder/v1/receiverInfo/{merchantUID}</code> takes query <code>partnerUID</code> and <code>isPartner</code>. GET <code>crossborder/v1/receiverInfo/{subscriberId}</code> takes query <code>partnerUID</code> and <code>paymentType</code>. GET <code>customer/v1/tmtPartners</code> takes query <code>partnerTypeId</code>. DELETE <code>customer/v1/beneficiaries/remittance/{id}</code> takes the id in the path. GET <code>customer/v1/payment/delivery/options/{countryId}</code> and <code>customer/v1/payment/processors/{countryId}</code> take the country id in the path.</p>
+<h3>POST crossborder/v1/remittance, body used with a free-form receiver map</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "sourceAccountType": "",
+  "amount": "10.00",
+  "partnerId": "",
+  "partnerUID": "",
+  "payerId": "",
+  "purposeOfRemittance": "",
+  "description": "",
+  "receiverInfo": {},
+  "senderInfo": {
+    "firstname": "",
+    "middleName": "",
+    "lastname": "",
+    "senderMobileNumber": "252600000000",
+    "countryCode": "SO",
+    "countryName": "Somalia"
+  }
+}</code></pre>
+<h3>POST crossborder/v1/remittance and POST crossborder/v1/p2p/card</h3>
+<p>These two declarations share one body type.</p>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "sourceAccountType": "",
+  "amount": "10.00",
+  "partnerId": "",
+  "partnerUID": "",
+  "payerId": "",
+  "paymentType": "",
+  "purposeOfRemittance": "",
+  "hppRespDataFormat": "",
+  "isCardPurchase": false,
+  "receiverInfo": {
+    "firstname": "",
+    "middleName": "",
+    "lastname": "",
+    "mobileNumber": "252600000001",
+    "address": "",
+    "city": "",
+    "countryCode": "SO",
+    "countryName": "Somalia",
+    "relationship": ""
+  },
+  "senderInfo": {
+    "firstname": "",
+    "middleName": "",
+    "lastname": "",
+    "countryCode": "SO",
+    "countryName": "Somalia"
+  }
+}</code></pre>
+<h3>POST crossborder/v1/remittance, bank-funded body</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "sourceAccountType": "",
+  "amount": "10.00",
+  "partnerId": "",
+  "partnerUID": "",
+  "payerId": "",
+  "purposeOfRemittance": "",
+  "description": "",
+  "serviceCode": "",
+  "hppRespDataFormat": "",
+  "bankAccountNo": "",
+  "bankPAN": "",
+  "bankPIN": "0000",
+  "bankPartnerId": "",
+  "bankPartnerUID": "",
+  "receiverInfo": {
+    "firstname": "",
+    "middleName": "",
+    "lastname": "",
+    "mobileNumber": "",
+    "address": "",
+    "city": "",
+    "countryCode": "",
+    "countryName": "",
+    "relationship": ""
+  },
+  "senderInfo": {
+    "firstname": "",
+    "middleName": "",
+    "lastname": "",
+    "countryCode": "SO",
+    "countryName": "Somalia"
+  }
+}</code></pre>
+<h3>POST crossborder/v1/transfer/charges</h3>
+<p>Four body types are declared on this path. The field <code>currenyCode</code> is spelled that way in one of them.</p>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "txAmount": "10.00",
+  "currenyCode": "USD",
+  "partnerUID": "",
+  "payerId": "",
+  "receiver": "252600000001",
+  "senderCountry": "SO"
+}</code></pre>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "txAmount": "10.00",
+  "channelName": "MOBILEAPP",
+  "dstCurrencyCode": "USD",
+  "isAdviceOfCharge": true,
+  "partnerUID": "",
+  "payerId": "",
+  "receiverMobile": "252600000001",
+  "receiverCountryCode": "SO",
+  "receiverCountryName": "Somalia",
+  "senderCountryCode": "SO",
+  "senderCountryName": "Somalia",
+  "txServiceCode": ""
+}</code></pre>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "txAmount": "10.00",
+  "channelName": "MOBILEAPP",
+  "isAdviceOfCharge": true,
+  "partnerUID": "",
+  "payerId": "",
+  "receiverMobile": "252600000001",
+  "receiverPartnerUID": "",
+  "receiverCountryCode": "SO",
+  "receiverCountryName": "Somalia",
+  "senderCountryCode": "SO",
+  "senderCountryName": "Somalia",
+  "txServiceCode": ""
+}</code></pre>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "txAmount": "10.00",
+  "isAdviceOfCharge": true,
+  "partnerUID": "",
+  "payerId": "",
+  "receiverMobile": "252600000001",
+  "receiverCountryCode": "SO",
+  "receiverCountryName": "Somalia",
+  "txServiceCode": ""
+}</code></pre>
+<h3>POST crossborder/v1/delivery/options</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "partnerUID": "",
+  "countryCode": "SO",
+  "channelName": "MOBILEAPP"
+}</code></pre>
+<h3>POST crossborder/v1/load/from/mno</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "requestId": "00000000-0000-0000-0000-000000000000",
+  "receiver": "252600000001",
+  "receiverType": "",
+  "amount": "10.00",
+  "targetAmount": 10.0,
+  "description": ""
+}</code></pre>
+<h3>POST crossborder/v1/mmt/merchant</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "merchantUID": "",
+  "partnerUID": "",
+  "name": "",
+  "invoiceId": "",
+  "serviceCode": "",
+  "reason": ""
+}</code></pre>
+<h3>POST crossborder/v1/mmt/wallet</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "amount": "10.00",
+  "mobileNumber": "252600000001",
+  "name": "",
+  "partnerUID": "",
+  "payerId": "",
+  "senderCountryCode": "SO",
+  "senderCountryName": "Somalia"
+}</code></pre>
+<h3>POST customer/v1/beneficiaries/remittance</h3>
+<pre class="code"><code class="lang-json">{
+  "firstName": "",
+  "middleName": "",
+  "lastName": "",
+  "beneficiaryMobile": "252600000001",
+  "beneficiaryBan": "",
+  "countryName": "Somalia",
+  "lastAmount": 0
+}</code></pre>
+<h3>POST customer/v1/reports/remittance/statements</h3>
+<pre class="code"><code class="lang-json">{
+  "accountId": "ACC-10001",
+  "startDate": "2026-01-01",
+  "endDate": "2026-01-31",
+  "filteredMobileNo": "",
+  "limit": 20,
+  "offset": 0,
+  "sendOverEmail": false
+}</code></pre>
+<p>GET <code>customer/v1/reports/vowpay/receipt</code>, <code>customer/v1/merchant/partners</code>, <code>customer/v1/partner/{partnerId}</code>, and <code>customer/v1/beneficiaries/remittance</code> have no body. The partner call takes <code>partnerId</code> in the path.</p>
+</section><section id="recurring"><h2>14. Recurring payments</h2><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/</td><td>List recurring payments</td></tr><tr><td><span class="m m-post">POST</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/</td><td>Create recurring payment</td></tr><tr><td><span class="m m-put">PUT</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/status</td><td>Change status</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/types</td><td></td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/billing/periods</td><td></td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/recurring/payments/{id}/transactions</td><td></td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>GET <code>customer/v1/recurring/payments/</code>, <code>types</code>, and <code>billing/periods</code> have no query and no body. GET <code>customer/v1/recurring/payments/{id}/transactions</code> takes the id in the path.</p>
+<h3>POST customer/v1/recurring/payments/</h3>
+<pre class="code"><code class="lang-json">{
+  "senderAccountId": "ACC-10001",
+  "receiverAccountId": "",
+  "receiver": "252600000001",
+  "recurringPaymentTypeId": "",
+  "amount": "10.00",
+  "billingPeriod": "",
+  "billingFrequency": "",
+  "startDate": "2026-01-01",
+  "endDate": "2026-12-31"
+}</code></pre>
+<h3>PUT customer/v1/recurring/payments/status</h3>
+<pre class="code"><code class="lang-json">{ "id": 0, "status": "" }</code></pre>
+</section><section id="customer"><h2>15. Customer data used by money flows</h2><p>Profile operations are out of scope. These are the ones money flows depend on.</p><div class="tbl"><table><thead><tr><th>Method</th><th>Full URL</th><th>Notes</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/info</td><td>Customer profile summary</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/countries</td><td>Countries</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/states</td><td>States</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/cities</td><td>Cities</td></tr><tr><td><span class="m m-get">GET</span></td><td class="url">https://proxyv3.waafi.com/api/customer/v1/document/types</td><td>Document types</td></tr></tbody></table></div>
+<h3>Query parameters</h3>
+<p>GET <code>customer/v1/info</code>, <code>customer/v1/countries</code>, and <code>customer/v1/document/types</code> have no query and no body. GET <code>customer/v1/states</code> takes query <code>countryId</code>. GET <code>customer/v1/cities</code> takes query <code>countryId</code> and <code>stateId</code>.</p>
+</section><section id="crypto"><h2>16. Crypto wallet</h2><p>The crypto client's base URL was not recovered. Paths are shown relative to it.</p><div class="tbl"><table><thead><tr><th>Method</th><th>Path</th><th>Operation</th></tr></thead><tbody><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/user</td><td>Crypto user</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallets</td><td>Wallets</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/signup</td><td>Create wallet</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/register</td><td>Register wallet</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/recover</td><td>Recover wallet</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/{coinSymbol}/balance</td><td>Balance</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/networks</td><td>Networks</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/update/network</td><td>Update network</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/send</td><td>Send</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/send/confirm</td><td>Confirm send</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/receive/{coinSymbol}</td><td>Receive</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/gas</td><td>Buy gas</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/gas/confirm</td><td>Confirm gas purchase</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/create/order</td><td>Create trade order</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/confirm/order</td><td>Confirm trade order</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/order/{orderType}</td><td>Select order</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/order/{orderType}/confirm</td><td>Confirm order</td></tr><tr><td><span class="m m-patch">PATCH</span></td><td>crypto/v1/wallet/order/cancel/{orderId}</td><td>Cancel order</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/orders</td><td>Orders</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/order/count/{orderType}</td><td>Open order count</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/requests</td><td>Trade requests</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/traders/{orderType}/{coinSymbol}</td><td>Traders</td></tr><tr><td><span class="m m-post">POST</span></td><td>crypto/v1/wallet/trade/{requestId}</td><td>Unsigned trade transaction</td></tr><tr><td><span class="m m-get">GET</span></td><td>crypto/v1/wallet/transactions/{coinSymbol}</td><td>Transactions</td></tr></tbody></table></div>
+<h3>Payloads</h3>
+<p>Every POST on this client uses one shared body type. Each call sets a subset of the fields below. Which subset each screen sets was not traced, so the sample shows the field names with empty values. <code>pin</code>, <code>privateKey</code>, <code>recoveryPhrase</code>, and <code>biometric</code> are left empty here.</p>
+<pre class="code"><code class="lang-json">{
+  "subscriptionId": "252600000000",
+  "accountId": "ACC-10001",
+  "name": "",
+  "coin": "",
+  "network": "",
+  "walletType": "",
+  "address": "",
+  "toAddress": "",
+  "amount": "",
+  "totalAmount": "",
+  "minAmount": 0,
+  "maxAmount": 0,
+  "available": 0,
+  "unitRate": 0,
+  "paymentMethod": "",
+  "orderType": "",
+  "orderId": 0,
+  "orderID": 0,
+  "requestId": "",
+  "tradeRequestId": "",
+  "transactionId": "",
+  "status": "",
+  "expiryDate": "",
+  "unsignedTx": "",
+  "signedTx": "",
+  "remarks": "",
+  "pin": "",
+  "privateKey": "",
+  "recoveryPhrase": "",
+  "biometric": ""
+}</code></pre>
+<p>GET <code>crypto/v1/wallet/requests</code> takes query <code>id</code>. GET <code>crypto/v1/wallet/{coinSymbol}/balance</code>, <code>transactions/{coinSymbol}</code>, <code>order/count/{orderType}</code>, and <code>traders/{orderType}/{coinSymbol}</code> take those values in the path. PATCH <code>crypto/v1/wallet/order/cancel/{orderId}</code> takes the order id in the path and has no body. POST <code>crypto/v1/wallet/trade/{requestId}</code> and POST <code>crypto/v1/wallet/receive/{coinSymbol}</code> take the path value and the shared body.</p>
+</section><section id="review"><h2>17. Review items</h2><p>These items come out of the analysis. They are for the application owner to confirm, and none has been tested against the live service.</p><div class="tbl"><table><thead><tr><th>#</th><th>Item</th><th>Why it matters</th><th>Suggested action</th></tr></thead><tbody><tr><td>17.1</td><td>Waafi card top-up uses <code>ListCardsByType</code> / <code>0313</code></td><td>The top-up operation carries the card list envelope. A server that routes on <code>serviceName</code> would treat it as a list request, which matches the reported bug.</td><td>Set the correct top-up service name and code in the client. On the server, reject a card top-up whose <code>serviceName</code> is not the top-up operation.</td></tr><tr><td>17.2</td><td>The same literals appear in prepaid card withdrawal</td><td>Two operations appear to share a copied envelope.</td><td>Check the withdrawal operation's <code>serviceName</code> as well.</td></tr><tr><td>17.3</td><td>systemInfo fields are never assigned in the release</td><td>Every legacy envelope has a <code>systemInfo</code> object, but <code>zzcu</code> creates it as an empty <code>zzei</code> and no code writes <code>systemId</code> or <code>systemSecret</code>. The value on the wire depends on the serializer's null handling, which was not recovered.</td><td>Capture one legacy request from a test device to confirm the wire value. Confirm with the server team whether <code>systemInfo</code> is validated, and whether it is expected to be populated.</td></tr><tr><td>17.4</td><td>UAT host string in the release</td><td><code>https://uatproxy.waafi.com/api</code> is referenced by the bank connect request.</td><td>Confirm the release build should reference UAT.</td></tr><tr><td>17.5</td><td>No certificate pinning config found</td><td>No <code>network_security_config</code> file was found for this package. Pinning-like strings belong to third-party library code.</td><td>Add certificate or public-key pinning for money endpoints.</td></tr><tr><td>17.6</td><td>Maps API key is compiled into the app</td><td>Keys in a client app are visible to anyone with the package.</td><td>Restrict the key by package name, signing certificate, and API scope.</td></tr><tr><td>17.7</td><td>Legacy and subscriber hosts are not in plain text</td><td>The base URLs are assembled at runtime, which makes them harder to read but does not protect the endpoints.</td><td>No action needed for this reason alone. Protect the endpoints with server-side authorization.</td></tr></tbody></table></div></section><section id="appendix"><h2>Appendix. Service names and analytics events</h2><div class="sub" id="svc"><h3>A.1 Service names and codes</h3><div class="tbl"><table><thead><tr><th>Service name</th><th>Code</th><th>Operation</th><th>Source</th></tr></thead><tbody><tr><td><code>CustomerLogin</code></td><td><code>0101</code></td><td>PIN or password login</td><td><code>enterPinImpl</code></td></tr><tr><td><code>ChangePasswordOnLogin</code></td><td><code>2008</code></td><td>Change PIN on login</td><td><code>changePasswordOnLoginImpl</code></td></tr><tr><td><code>ListCardsByType</code></td><td><code>0313</code></td><td>Card list. Also set by Waafi card top-up and prepaid card withdrawal.</td><td><code>listCardsByTypeImpl</code>, <code>waafiCardTopupImpl</code>, <code>prepaidCardWithdrawImpl</code></td></tr><tr><td><code>PrepaidCardTopup</code></td><td><code>0316</code></td><td>Prepaid card top-up</td><td><code>prepaidCardTopupImpl</code></td></tr></tbody></table></div><p>Service names recovered as strings, without a code in this review: <code>P2PFundsTransfer</code>, <code>InterwalletFundsTransfer</code>, <code>CustomerWithdrawMoney</code>, <code>GetTransferCharges</code>, <code>BalanceQuery</code>, <code>MMTToBankFundsTransfer</code>, <code>BankToMMTFundsTransfer</code>, <code>MMTToOtherBankFundsTransfer</code>, <code>BankToOtherMMTFundsTransfer</code>, <code>BankCashWithdraw</code>, <code>BankBalanceQuery</code>, <code>CustomerSendMMTRemittance</code>, <code>CustomerSendMMTRemittanceByCard</code>, <code>CustomerSendTMTRemittance</code>, <code>CustomerSendTMTRemittanceByBank</code>, <code>ExchangeFromMerchantService</code>, <code>TelecomAirtime</code>, <code>BuyAirtimeVoucher</code>, <code>QueryAirtimeSubsBalance</code>, <code>IsQuickRecharge</code>.</p></div><div class="sub" id="events"><h3>A.2 Analytics events on money flows</h3><div class="tbl"><table><thead><tr><th>Event</th><th>Operation</th></tr></thead><tbody><tr><td><code>Customer_Login</code></td><td>PIN login</td></tr><tr><td><code>Change_Password_On_Login</code></td><td>Change PIN on login</td></tr><tr><td><code>Card_Topup</code></td><td>Waafi card top-up</td></tr><tr><td><code>Prepaid_Card_Topup</code></td><td>Prepaid card top-up</td></tr><tr><td><code>Prepaid_Card_Withdraw</code></td><td>Prepaid card withdrawal</td></tr></tbody></table></div></div><div class="sub" id="notrec"><h3>A.3 Not recovered</h3><ul><li>Which subset of the shared crypto body each call sets</li><li>Keys written into the device-authentication string map</li><li>Operation-specific fields on the legacy envelope used by recurring-payment history</li><li>Runtime base URLs for the legacy, subscriber, separate SafeParcelable, and crypto clients</li><li>Which screen calls the v3 <code>cards/v1/card/topup</code> declaration, if any</li><li>HTTP methods for the account-opening URLs</li><li>Response formats for every operation</li></ul></div></section>
+<footer>
+  Compiled by static analysis of the release package. Placeholders contain no application or account values. Verify against a test environment before use.
+</footer>
+</main>
+</div>
+</body>
+</html>

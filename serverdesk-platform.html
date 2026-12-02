@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">S
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ServerDesk Platform Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --bg-sidebar: #1a1d23;
+      --bg-code: #eceae4;
+      --bg-table-head: #ebe8e1;
+      --text: #1c1f26;
+      --text-muted: #5c6470;
+      --text-sidebar: #c5cbd4;
+      --text-sidebar-muted: #8b939e;
+      --accent: #2f6fed;
+      --accent-hover: #1f5ad4;
+      --border: #d9d5cb;
+      --sidebar-w: 260px;
+      --content-max: 760px;
+      --radius: 6px;
+      --font: "IBM Plex Sans", "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* —— Sidebar —— */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      overflow-y: auto;
+      padding: 1.25rem 0 2.5rem;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      padding: 0 1.25rem 1.25rem;
+      border-bottom: 1px solid #2c313a;
+      margin-bottom: 1rem;
+    }
+    .sidebar-brand strong {
+      display: block;
+      font-size: 1rem;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .sidebar-brand span {
+      font-size: 0.75rem;
+      color: var(--text-sidebar-muted);
+    }
+    .sidebar nav { padding: 0 0.75rem; }
+    .nav-group {
+      margin-bottom: 1.1rem;
+    }
+    .nav-group > .label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sidebar-muted);
+      padding: 0.35rem 0.5rem;
+    }
+    .sidebar a {
+      display: block;
+      color: var(--text-sidebar);
+      text-decoration: none;
+      font-size: 0.86rem;
+      padding: 0.32rem 0.5rem;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .sidebar a:hover { background: #2a2f3a; color: #fff; }
+    .sidebar a.active { background: #2f6fed22; color: #8eb4ff; }
+
+    .menu-btn {
+      display: none;
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 30;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 0.4rem 0.7rem;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* —— Main —— */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+    }
+    .doc {
+      max-width: calc(var(--content-max) + 4rem);
+      margin: 0 auto;
+      padding: 2.5rem 2rem 5rem;
+    }
+
+    .doc-header {
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-header .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+    .doc-header h1 {
+      margin: 0 0 0.65rem;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .doc-header .lede {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 40rem;
+    }
+
+    h2 {
+      margin: 2.75rem 0 0.85rem;
+      padding-top: 0.5rem;
+      font-size: 1.45rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      border-top: 1px solid var(--border);
+    }
+    h2:first-of-type { border-top: 0; margin-top: 0; }
+    h3 {
+      margin: 1.75rem 0 0.55rem;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+    h4 {
+      margin: 1.25rem 0 0.4rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    p { margin: 0.65rem 0; }
+    ul, ol { margin: 0.5rem 0 1rem; padding-left: 1.35rem; }
+    li { margin: 0.28rem 0; }
+    li::marker { color: var(--text-muted); }
+    strong { font-weight: 600; }
+    a { color: var(--accent); }
+    a:hover { color: var(--accent-hover); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--bg-code);
+      padding: 0.12em 0.35em;
+      border-radius: 3px;
+    }
+    pre {
+      margin: 0.85rem 0 1.25rem;
+      padding: 0.95rem 1.1rem;
+      background: #1a1d23;
+      color: #e8eaed;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .diagram {
+      margin: 1rem 0 1.35rem;
+      padding: 1rem 1.1rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: #2a3038;
+      white-space: pre;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0 1.35rem;
+      font-size: 0.9rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-table-head);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td code { white-space: nowrap; }
+
+    .callout {
+      margin: 1rem 0 1.35rem;
+      padding: 0.85rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: #eef3fc;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.92rem;
+    }
+    .callout.warn {
+      border-left-color: #c27803;
+      background: #faf3e6;
+    }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding-left: 0;
+    }
+    .steps li {
+      position: relative;
+      padding-left: 2.4rem;
+      margin: 0.75rem 0;
+      counter-increment: step;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 50%;
+      background: var(--bg-sidebar);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-meta {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .menu-btn { display: block; }
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .doc { padding: 3.5rem 1.15rem 4rem; }
+    }
+
+    @media print {
+      .sidebar, .menu-btn { display: none !important; }
+      .main { margin-left: 0; }
+      pre { border: 1px solid #ccc; color: #111; background: #f5f5f5; }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation">Menu</button>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <strong>ServerDesk</strong>
+        <span>Platform documentation</span>
+      </div>
+      <nav>
+        <div class="nav-group">
+          <span class="label">Overview</span>
+          <a href="#introduction">Introduction</a>
+          <a href="#what-it-is">What it is</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#features">Features</a>
+        </div>
+        <div class="nav-group">
+          <span class="label">Get started</span>
+          <a href="#prerequisites">Prerequisites</a>
+          <a href="#installation">Installation</a>
+          <a href="#configuration">Configuration</a>
+          <a href="#first-setup">First-time setup</a>
+        </div>
+        <div class="nav-group">
+          <span class="label">Operate</span>
+          <a href="#day-to-day">Day-to-day use</a>
+          <a href="#security">Security model</a>
+          <a href="#operations">Operations</a>
+          <a href="#release">Release packaging</a>
+          <a href="#troubleshooting">Troubleshooting</a>
+        </div>
+        <div class="nav-group">
+          <span class="label">Reference</span>
+          <a href="#developers">Developer notes</a>
+          <a href="#ports">Ports &amp; defaults</a>
+          <a href="#related">Related files</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <article class="doc">
+        <header class="doc-header">
+          <p class="eyebrow">Handbook</p>
+          <h1>ServerDesk Platform</h1>
+          <p class="lede">
+            Install, configure, and operate the company SSH/RDP access stack:
+            control plane, gateway, and desktop client.
+          </p>
+        </header>
+
+        <section id="introduction">
+          <h2>Introduction</h2>
+          <p>
+            This is the primary handbook for ServerDesk. It is written for platform
+            operators, security/ops engineers, and developers who run or extend the system.
+          </p>
+          <p>
+            Component READMEs stay next to each repo for quick starts. Use this page when
+            you need the whole picture: architecture, install, configuration, security,
+            and day-to-day operations.
+          </p>
+        </section>
+
+        <section id="what-it-is">
+          <h2>1. What ServerDesk is</h2>
+          <p>
+            ServerDesk is a <strong>company SSH/RDP access platform</strong> with a desktop
+            operator client. It is not a general bastion product and not a full PAM suite.
+            The design goal is narrower and deliberate:
+          </p>
+          <ul>
+            <li>Operators reach production hosts <strong>only through a company gateway</strong>.</li>
+            <li>Private keys and managed passwords stay on the <strong>server</strong>, never on laptops, in company mode.</li>
+            <li>Access is decided by <strong>login identity + roles + per-asset grants</strong> (and optional JIT approval).</li>
+            <li>Sessions are <strong>recorded</strong>; admins can <strong>replay</strong>, <strong>kill</strong>, or <strong>watch</strong> live SSH sessions.</li>
+          </ul>
+          <p>
+            The desktop client also has a <strong>local mode</strong>: personal inventory and
+            direct SSH, like a normal workstation tool. Company mode and local mode share
+            one UI; they use different connection paths.
+          </p>
+
+          <h3>Repositories</h3>
+          <table>
+            <thead>
+              <tr><th>Repo</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>serverdesk-api</code></td><td>Control plane: auth, org/RBAC, assets, connect tokens, admin UI, audit</td></tr>
+              <tr><td><code>serverdesk-gateway</code></td><td>Data plane: SSH/SFTP/RDP WebSockets, dial hosts, recordings, kill/watch</td></tr>
+              <tr><td><code>serverdesk-client</code></td><td>Windows desktop (Tauri) for operators</td></tr>
+              <tr><td><code>serverdesk</code></td><td>Standalone local client (unchanged; enterprise client was forked from it)</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <p>Do not put LDAP or RBAC logic in the gateway. Do not put SSH byte proxying in the API.</p>
+          </div>
+        </section>
+
+        <section id="architecture">
+          <h2>2. Architecture</h2>
+          <div class="diagram">Operator PC                         Company network
+┌─────────────────────┐             ┌──────────────────────────────┐
+│ ServerDesk Client   │── HTTPS ──►│ serverdesk-api                │
+│  (company mode)     │            │  login, assets, grants, JWT   │
+│                     │── WSS ────►│                               │
+│                     │            └──────────────┬───────────────┘
+│                     │                           │ X-Gateway-Auth
+│                     │            ┌──────────────▼───────────────┐
+│                     │── WSS ────►│ serverdesk-gateway             │
+└─────────────────────┘            │  /session  /sftp               │
+                                   │  dial host by asset id only    │
+                                   └──────────────┬───────────────┘
+                                                  │ SSH 22 / RDP 3389
+                                   ┌──────────────▼───────────────┐
+                                   │ Linux / Windows hosts          │
+                                   │ (firewall: gateway IPs only)   │
+                                   └────────────────────────────────┘</div>
+
+          <h3>Connect flow (company mode)</h3>
+          <ol class="steps">
+            <li>Client logs in → session JWT from API.</li>
+            <li>Client calls <code>POST /api/connect</code> with <strong>asset id only</strong> (no host:port from the laptop).</li>
+            <li>API checks grants (or JIT / break-glass), creates a pending session, returns a short-lived <strong>connect token</strong> (<code>jti</code> is one-time).</li>
+            <li>Client opens a WebSocket to the gateway with that token.</li>
+            <li>Gateway verifies the JWT locally, <strong>consumes</strong> <code>jti</code> via the API, fetches dial info, opens SSH/RDP/SFTP to the host.</li>
+            <li>Recording is written asynchronously; live traffic is not blocked by disk.</li>
+          </ol>
+          <p>
+            Reusing a connect token fails at start. Raw SSH from a laptop should fail at the
+            host firewall if lockdown is in place.
+          </p>
+        </section>
+
+        <section id="features">
+          <h2>3. Features (current)</h2>
+
+          <h3>Authentication</h3>
+          <table>
+            <thead><tr><th>Method</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Local users</td><td>Seeded on empty DB (<code>admin</code>/<code>admin</code>, <code>operator</code>/<code>operator</code>). Argon2 hashes.</td></tr>
+              <tr><td>LDAP / AD</td><td>Bind + group → role map via <code>LDAP_GROUP_ROLE_MAP</code>.</td></tr>
+              <tr><td>OIDC</td><td>Entra/Okta-style code flow with <strong>JWKS signature verification</strong> (<code>aud</code> / <code>iss</code> / <code>exp</code> / <code>nonce</code>). <strong>MFA is enforced by the IdP</strong> when OIDC is enabled (optional <code>OIDC_ACR_VALUES</code>).</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Authorization</h3>
+          <ul>
+            <li>Roles carry permission strings (<code>asset.view</code>, <code>asset.connect</code>, <code>org.admin</code>, <code>session.replay</code>, <code>session.watch</code>, <code>break_glass</code>, <code>access.approve</code>, …).</li>
+            <li><code>role_asset_grants</code> control view / connect / edit per asset.</li>
+            <li>Admins manage roles, users, org tree (org → department → team), and grants from <code>/admin/</code>.</li>
+          </ul>
+
+          <h3>Asset access</h3>
+          <ul>
+            <li>SSH and RDP inventory; hostname stays server-side for dial.</li>
+            <li>Auth modes: <code>managed_key</code>, <code>managed_password</code>, <code>managed_cert</code>, <code>ldap_user</code>.</li>
+            <li>Keys uploaded once; PEM is write-only and <strong>encrypted at rest</strong> (AES-256-GCM).</li>
+            <li><code>managed_cert</code>: short-lived user cert from internal CA; hosts trust CA via <code>TrustedUserCAKeys</code> (<code>GET /api/admin/ssh-ca</code>).</li>
+          </ul>
+
+          <h3>Sessions &amp; files</h3>
+          <ul>
+            <li>SSH PTY through gateway WebSocket.</li>
+            <li>Company-mode <strong>SFTP</strong> through gateway (<code>/sftp</code>).</li>
+            <li><strong>SFTP path allowlists</strong> per asset and optional global <code>SFTP_ALLOW_PREFIXES</code>; denials audited in gateway logs.</li>
+            <li>Company-mode <strong>RDP</strong> via localhost TCP↔gateway WS bridge + IronRDP.</li>
+            <li>Asciicast-style SSH recordings; admin replay, live kill, and read-only watch (routed per gateway).</li>
+            <li>Passive <strong>SSH command audit</strong> (line-buffered client input).</li>
+          </ul>
+
+          <h3>Gateways &amp; forwards</h3>
+          <ul>
+            <li><strong>Multi-gateway sticky routing</strong>: <code>gateways</code> table or <code>GATEWAYS</code> JSON; connect stamps <code>gateway_id</code> and returns that WS URL; mismatches rejected.</li>
+            <li>Company mode hides unrestricted tunnels; <strong>allowlisted local forwards</strong> splice only admin-defined targets through the gateway.</li>
+          </ul>
+
+          <h3>Privileged access (PAM-lite)</h3>
+          <ul>
+            <li><strong>JIT</strong>: request → approve/deny → time-boxed window → connect without standing grant.</li>
+            <li><strong>Break-glass</strong>: requires <code>break_glass</code> + mandatory reason; always audited.</li>
+            <li>Assets tagged <code>prod</code> (or <code>REQUIRE_TICKET_TAGS</code>) need a ticket id on connect.</li>
+          </ul>
+
+          <h3>Compliance</h3>
+          <ul>
+            <li>Append-only audit events; JSON export; optional <code>SIEM_WEBHOOK_URL</code>.</li>
+            <li>Retention sweeps for audit rows and recordings.</li>
+          </ul>
+
+          <h3>Desktop client</h3>
+          <ul>
+            <li>Company mode after platform login.</li>
+            <li>Local-only mode without login for personal hosts—lab use, not a substitute for company controls.</li>
+          </ul>
+        </section>
+
+        <section id="prerequisites">
+          <h2>4. Prerequisites</h2>
+
+          <h3>Development machine</h3>
+          <ul>
+            <li>Rust stable (rustup), Cargo on <code>PATH</code></li>
+            <li>Node.js 20+ and <a href="https://pnpm.io/">pnpm</a> (client)</li>
+            <li>Windows with WebView2 for the desktop app (primary target)</li>
+            <li>Git Bash or PowerShell</li>
+          </ul>
+
+          <h3>Production (minimum)</h3>
+          <ul>
+            <li>Host for <strong>API</strong> + SQLite path (WAL + busy timeout)</li>
+            <li>Host (or same machine) for <strong>gateway</strong> (scale-out via gateway registry)</li>
+            <li>Shared or mirrored <strong>recordings</strong> directory between API and gateway</li>
+            <li>TLS reverse proxy in front of API (and WSS for gateway)</li>
+            <li>Firewall: only gateway IPs reach host SSH/RDP</li>
+            <li><strong>Backup</strong> the SQLite file and <code>RECORDINGS_DIR</code> on a schedule</li>
+          </ul>
+          <div class="callout">
+            <p>
+              SQLite with WAL is the supported control-plane store for this release.
+              Multi-writer / Postgres is intentionally out of scope here.
+            </p>
+          </div>
+        </section>
+
+        <section id="installation">
+          <h2>5. Installation</h2>
+
+          <h3>5.1 Development (all three services)</h3>
+          <p>From your clone root (e.g. <code>f:\telesom</code>), use three terminals.</p>
+
+          <h4>API</h4>
+<pre><code>cd serverdesk-api
+cp .env.example .env
+cargo run</code></pre>
+          <ul>
+            <li>API: <code>http://127.0.0.1:8080</code></li>
+            <li>Admin UI: <code>http://127.0.0.1:8080/admin/</code></li>
+            <li>Health: <code>GET /health</code></li>
+          </ul>
+
+          <h4>Gateway</h4>
+<pre><code>cd serverdesk-gateway
+cp .env.example .env
+# JWT_SECRET and GATEWAY_SHARED_SECRET must match the API .env
+cargo run</code></pre>
+          <ul>
+            <li>Session WS: <code>ws://127.0.0.1:9090/session</code></li>
+            <li>SFTP WS: <code>ws://127.0.0.1:9090/sftp</code></li>
+            <li>Metrics / kill / watch: <code>http://127.0.0.1:9091</code></li>
+          </ul>
+
+          <h4>Client</h4>
+<pre><code>cd serverdesk-client
+pnpm install
+pnpm dev:app</code></pre>
+          <p>
+            Sign in with <code>admin</code> / <code>admin</code> against
+            <code>http://127.0.0.1:8080</code> when LDAP/OIDC are unset.
+          </p>
+          <p>
+            An empty database is seeded with org “Telesom”, roles
+            (<code>admin</code>, <code>operator</code>, <code>auditor</code>, <code>approver</code>),
+            demo assets, and grants. Demo SSH password is <code>demo</code> on
+            <code>127.0.0.1</code>—replace before any real use.
+          </p>
+
+          <h3>5.2 Production binaries</h3>
+          <p>Prefer the platform release script:</p>
+<pre><code>cd F:\telesom
+.\scripts\release-platform.ps1 -Version 0.2.0</code></pre>
+          <p>Or Bash:</p>
+<pre><code>./scripts/release-platform.sh 0.2.0</code></pre>
+          <p>
+            Artifacts land under <code>dist/serverdesk-platform-&lt;version&gt;/</code>.
+            See <a href="#release">Release packaging</a>.
+          </p>
+          <p>
+            <strong>On the server:</strong> unpack API and gateway zips, create
+            <code>.env</code> from each <code>.env.example</code>, set matching secrets,
+            point <code>RECORDINGS_DIR</code> at the same volume, run under your process
+            manager (NSSM, Windows Service, systemd, etc.).
+          </p>
+          <p>
+            <strong>On operator PCs:</strong> install
+            <code>ServerDesk Client_*_x64-setup.exe</code> only. No company PEM files
+            are installed.
+          </p>
+
+          <h3>5.3 Reverse proxy (sketch)</h3>
+          <p>Terminate TLS at nginx / Caddy / IIS:</p>
+          <ul>
+            <li><code>https://serverdesk.example.local</code> → API <code>:8080</code> (<code>/admin/</code>, <code>/api/</code>)</li>
+            <li><code>wss://gw.example.local</code> → gateway <code>:9090</code></li>
+            <li>Keep gateway admin HTTP (<code>:9091</code>) on a management network or localhost only</li>
+          </ul>
+          <p>Set client and API <code>GATEWAY_URL</code> to the public <code>wss://</code> URL.</p>
+        </section>
+
+        <section id="configuration">
+          <h2>6. Configuration</h2>
+
+          <h3>Shared secrets (must match)</h3>
+          <table>
+            <thead>
+              <tr><th>Variable</th><th>API</th><th>Gateway</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>JWT_SECRET</code></td><td>yes</td><td>yes</td><td>Session + connect (+ watch) JWT HS256</td></tr>
+              <tr><td><code>GATEWAY_SHARED_SECRET</code></td><td>yes</td><td>yes</td><td><code>X-Gateway-Auth</code> on internal calls and kill</td></tr>
+            </tbody>
+          </table>
+          <p>Generate long random values in production. Rotate both processes together.</p>
+
+          <h3>API (<code>serverdesk-api/.env</code>)</h3>
+          <table>
+            <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>DATABASE_URL</code></td><td>SQLite URL (default <code>sqlite:serverdesk-api.db?mode=rwc</code>)</td></tr>
+              <tr><td><code>LISTEN</code></td><td>Bind address (default <code>127.0.0.1:8080</code>)</td></tr>
+              <tr><td><code>GATEWAY_URL</code></td><td>Default / single-gateway WebSocket base</td></tr>
+              <tr><td><code>GATEWAY_HTTP_URL</code></td><td>Fallback gateway admin base for kill/watch</td></tr>
+              <tr><td><code>GATEWAYS</code></td><td>Optional JSON array for multi-gateway sticky routing</td></tr>
+              <tr><td><code>RECORDINGS_DIR</code></td><td>Where API reads recordings for replay</td></tr>
+              <tr><td><code>ASSET_KEY_ENCRYPTION_KEY</code></td><td>At-rest encryption; falls back to <code>JWT_SECRET</code> if empty</td></tr>
+              <tr><td><code>CONNECT_TOKEN_TTL_SECS</code></td><td>Default 120</td></tr>
+              <tr><td><code>SESSION_TOKEN_TTL_SECS</code></td><td>Default 28800 (8h)</td></tr>
+              <tr><td><code>SSH_CERT_TTL_SECS</code></td><td>User cert lifetime for <code>managed_cert</code></td></tr>
+              <tr><td><code>LDAP_*</code></td><td>Directory login; leave <code>LDAP_URL</code> empty for local-only</td></tr>
+              <tr><td><code>OIDC_*</code></td><td>Issuer, client id/secret, redirect URI, optional ACR / group map</td></tr>
+              <tr><td><code>AUDIT_RETENTION_DAYS</code> / <code>RECORDING_RETENTION_DAYS</code></td><td>Cleanup job</td></tr>
+              <tr><td><code>SIEM_WEBHOOK_URL</code></td><td>Optional POST of audit payloads</td></tr>
+              <tr><td><code>REQUIRE_TICKET_TAGS</code></td><td>Comma-separated asset tags needing ticket on connect</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Gateway (<code>serverdesk-gateway/.env</code>)</h3>
+          <table>
+            <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>LISTEN_WS</code> / <code>LISTEN_HTTP</code></td><td>Data plane vs metrics/admin</td></tr>
+              <tr><td><code>API_BASE_URL</code></td><td>Control plane base for dial/start/end</td></tr>
+              <tr><td><code>GATEWAY_ID</code></td><td>This instance id; must match connect JWT <code>gateway_id</code></td></tr>
+              <tr><td><code>SFTP_ALLOW_PREFIXES</code></td><td>Global SFTP path prefixes (merged with per-asset)</td></tr>
+              <tr><td><code>SSH_COMMAND_AUDIT</code></td><td><code>true</code>/<code>1</code> (default) — passive SSH line audit</td></tr>
+              <tr><td><code>RECORDINGS_DIR</code></td><td>Write path for <code>.cast</code> / <code>.rdpframe</code></td></tr>
+              <tr><td><code>RECORD_QUEUE_CAP</code></td><td>Max buffered record chunks before drop</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="first-setup">
+          <h2>7. First-time operational setup</h2>
+          <p>Work through this once per environment.</p>
+          <ol class="steps">
+            <li><strong>Deploy API + gateway</strong> with production secrets and TLS.</li>
+            <li><strong>Log into admin</strong> (<code>/admin/</code>) as a local admin or via OIDC/LDAP.</li>
+            <li><strong>Create assets</strong> (hostname, port, protocol, username, auth mode).</li>
+            <li>
+              <strong>Attach credentials</strong>
+              <ul>
+                <li><code>managed_key</code>: upload OpenSSH PEM (never shown again).</li>
+                <li><code>managed_password</code>: set password on the asset.</li>
+                <li><code>managed_cert</code>: set auth mode; install CA pubkey on hosts; confirm under Admin → SSH CA.</li>
+              </ul>
+            </li>
+            <li><strong>Roles and grants</strong> — operators get view+connect; approvers get <code>access.approve</code>; auditors get <code>session.replay</code>.</li>
+            <li><strong>Host firewall</strong> — SSH/RDP only from gateway IPs. Spot-check: laptop <code>ssh</code> fails; client via gateway works.</li>
+            <li><strong>Point the client</strong> at the API base URL and sign in.</li>
+            <li><strong>Dogfood</strong> a non-prod host (connect, SFTP, replay, kill).</li>
+          </ol>
+          <p>
+            OIDC: register redirect <code>https://&lt;api&gt;/api/auth/oidc/callback</code>,
+            set issuer and client credentials, map groups with <code>OIDC_GROUP_ROLE_MAP</code>.
+          </p>
+        </section>
+
+        <section id="day-to-day">
+          <h2>8. Day-to-day use</h2>
+
+          <h3>Operators (desktop)</h3>
+          <ol>
+            <li>Launch ServerDesk Client, enter API URL, sign in.</li>
+            <li>Company inventory appears (role-filtered).</li>
+            <li>Open terminal / SFTP — traffic goes through the gateway.</li>
+            <li>If access is missing, submit a JIT request and wait for approval—or use break-glass only with that permission and a real emergency.</li>
+          </ol>
+
+          <h3>Admins (browser <code>/admin/</code>)</h3>
+          <table>
+            <thead><tr><th>Tab</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Stats</td><td>Counts, pending JIT</td></tr>
+              <tr><td>Assets</td><td>CRUD, keys, auth mode</td></tr>
+              <tr><td>Grants</td><td>Role ↔ asset ACL</td></tr>
+              <tr><td>Users / Roles / Org</td><td>Identity and structure</td></tr>
+              <tr><td>Access</td><td>JIT queue</td></tr>
+              <tr><td>Sessions</td><td>Replay, kill, watch</td></tr>
+              <tr><td>Audit</td><td>Recent events + JSON export</td></tr>
+              <tr><td>SSH CA</td><td>Public key for hosts</td></tr>
+            </tbody>
+          </table>
+          <div class="callout warn">
+            <p>Change the seeded admin password before any shared environment.</p>
+          </div>
+        </section>
+
+        <section id="security">
+          <h2>9. Security model</h2>
+          <p>Controls that matter in practice:</p>
+          <ol>
+            <li><strong>Network</strong> — hosts accept SSH/RDP only from gateway addresses.</li>
+            <li><strong>Secrets</strong> — company PEMs encrypted at rest; never returned to clients after upload.</li>
+            <li><strong>Tokens</strong> — connect JWT is short-lived and <strong>single use</strong> (<code>jti</code> consume).</li>
+            <li><strong>Dial trust</strong> — gateway authenticates to API with <code>GATEWAY_SHARED_SECRET</code>; dial never trusts client host:port.</li>
+            <li><strong>Host keys</strong> — first-seen pin per asset; mismatch rejects.</li>
+            <li><strong>Audit</strong> — login, connect, break-glass, JIT decisions, kills, and SFTP path denials are recorded.</li>
+            <li><strong>OIDC</strong> — ID tokens verified via discovery JWKS; MFA when required by the IdP.</li>
+            <li><strong>Gateway identity</strong> — connect tokens are bound to a <code>gateway_id</code>.</li>
+          </ol>
+          <p>
+            This does <strong>not</strong> claim endpoint DLP, a complete SSH command firewall
+            (passive audit only), SCIM, or multi-writer API HA.
+          </p>
+        </section>
+
+        <section id="operations">
+          <h2>10. Operations</h2>
+
+          <h3>Recordings</h3>
+          <ul>
+            <li>Path: <code>{RECORDINGS_DIR}/{session_id}.cast</code> (SSH) or <code>.rdpframe</code> (RDP samples).</li>
+            <li>API and gateway must see the same files for replay.</li>
+            <li>Retention clears old files and paths in <code>sessions_meta</code>.</li>
+          </ul>
+
+          <h3>Kill / watch</h3>
+          <ul>
+            <li>API resolves the session’s <code>gateway_id</code> to that gateway’s HTTP URL, then proxies kill.</li>
+            <li>Watch tokens include the sticky gateway WS/HTTP URLs for the live session.</li>
+            <li>Keep gateway admin HTTP (<code>:9091</code>) off the public internet.</li>
+          </ul>
+
+          <h3>Backup</h3>
+          <ul>
+            <li>SQLite file (<code>DATABASE_URL</code> path) — WAL mode; back up with <code>RECORDINGS_DIR</code></li>
+            <li><code>.env</code> secrets (vault, not git)</li>
+            <li>CA private material is encrypted in <code>ssh_ca_keys</code>—DB backup includes the CA</li>
+          </ul>
+
+          <h3>Health checks</h3>
+          <ul>
+            <li>API: <code>GET /health</code></li>
+            <li>Gateway: <code>GET http://&lt;gw&gt;:9091/health</code>, <code>/metrics</code>, <code>/active</code></li>
+          </ul>
+        </section>
+
+        <section id="release">
+          <h2>11. Release packaging</h2>
+          <p>What goes on which machine when you cut a version.</p>
+
+          <h3>Artifacts</h3>
+<pre><code>dist/serverdesk-platform-&lt;version&gt;/
+  ServerDesk Client_&lt;version&gt;_x64-setup.exe   # operators
+  ServerDesk Client_&lt;version&gt;_x64_en-US.msi   # optional
+  serverdesk-api-&lt;version&gt;-windows-x64.zip    # servers
+  serverdesk-gateway-&lt;version&gt;-windows-x64.zip
+  CHECKSUMS.txt
+  RELEASE_NOTES.txt</code></pre>
+          <p>API and gateway zips are for ops servers, not every laptop.</p>
+
+          <h3>One-command release</h3>
+          <p>Requires Rust, Node 20+, pnpm, and WebView2.</p>
+<pre><code># Bash / WSL
+./scripts/release-platform.sh 0.2.0
+
+# PowerShell
+.\scripts\release-platform.ps1 -Version 0.2.0</code></pre>
+          <p>The script bumps versions, builds release API/gateway binaries, builds the Tauri installer, and stages the dist folder.</p>
+
+          <h3>Client-only installer</h3>
+<pre><code>cd serverdesk-client
+pnpm install
+pnpm build:installer</code></pre>
+          <p>Output under <code>src-tauri/target/release/bundle/nsis/</code> and <code>.../msi/</code>.</p>
+
+          <h3>Operator PC install</h3>
+          <ol>
+            <li>Copy <code>ServerDesk Client_*_x64-setup.exe</code> to the PC</li>
+            <li>Run the installer (WebView2 bootstrapper downloads if needed)</li>
+            <li>Launch ServerDesk Client</li>
+            <li>Sign in against your API URL (e.g. <code>https://serverdesk.company.local</code>)</li>
+          </ol>
+          <p>No company SSH keys are installed on the PC.</p>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>11. Troubleshooting</h2>
+          <table>
+            <thead><tr><th>Symptom</th><th>Check</th></tr></thead>
+            <tbody>
+              <tr><td>Login fails for everyone</td><td>LDAP URL/bind; rate limit; clock skew if OIDC; JWKS unreachable</td></tr>
+              <tr><td>Connect forbidden</td><td>Role grants or JIT window; break-glass reason length</td></tr>
+              <tr><td>Gateway “session start failed”</td><td>Token reuse; <code>GATEWAY_SHARED_SECRET</code> mismatch; API down</td></tr>
+              <tr><td><code>gateway_id mismatch</code></td><td><code>GATEWAY_ID</code> must match the gateway stamped on connect</td></tr>
+              <tr><td>SSH auth failed on host</td><td>Auth mode; missing key; CA not trusted; password</td></tr>
+              <tr><td>Host key mismatch</td><td>Host rebuilt—clear pin in <code>asset_host_keys</code> only after verification</td></tr>
+              <tr><td>SFTP path denied</td><td>Asset <code>sftp_allow_prefixes</code> / <code>SFTP_ALLOW_PREFIXES</code></td></tr>
+              <tr><td>Replay 404</td><td><code>RECORDINGS_DIR</code> mismatch; session never ended cleanly</td></tr>
+              <tr><td>Kill does nothing</td><td>Session gateway HTTP URL; gateway HTTP bind; session already gone</td></tr>
+              <tr><td>Client can’t reach API</td><td>CORS/TLS; wrong base URL</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Logs: set <code>RUST_LOG=serverdesk_api=debug,serverdesk_gateway=debug</code>
+            when hunting issues. Do not leave debug on in production.
+            SSH command audit uses target <code>serverdesk_gateway::ssh_audit</code>.
+          </p>
+        </section>
+
+        <section id="developers">
+          <h2>12. Developer notes</h2>
+          <ul>
+            <li>Migrations: <code>serverdesk-api/migrations/</code> applied on startup.</li>
+            <li>Admin static files: <code>serverdesk-api/admin/</code> at <code>/admin/</code>.</li>
+            <li>HTTP API: <code>serverdesk-api/docs/api-contract.md</code>.</li>
+            <li>Gateway protocol (hello → ready → binary): <code>serverdesk-gateway/README.md</code>.</li>
+            <li>Do not commit <code>.env</code> or production databases.</li>
+          </ul>
+          <p>
+            When changing connect or dial behavior, update the API contract and this
+            handbook in the same change.
+          </p>
+        </section>
+
+        <section id="ports">
+          <h2>13. Quick reference — ports &amp; defaults</h2>
+          <table>
+            <thead><tr><th>Service</th><th>Port</th><th>Protocol</th></tr></thead>
+            <tbody>
+              <tr><td>API + admin</td><td>8080</td><td>HTTP</td></tr>
+              <tr><td>Gateway sessions</td><td>9090</td><td>WebSocket</td></tr>
+              <tr><td>Gateway metrics/admin</td><td>9091</td><td>HTTP</td></tr>
+            </tbody>
+          </table>
+          <p>Dev credentials (empty DB, no LDAP): <code>admin</code> / <code>admin</code>, <code>operator</code> / <code>operator</code>.</p>
+        </section>
+
+        <section id="related">
+          <h2>14. Related files</h2>
+          <table>
+            <thead><tr><th>Document</th><th>Location</th></tr></thead>
+            <tbody>
+              <tr><td>This page (HTML)</td><td><code>docs/serverdesk-platform.html</code></td></tr>
+              <tr><td>Markdown source</td><td><code>docs/serverdesk-platform.md</code></td></tr>
+              <tr><td>Release notes (md)</td><td><code>docs/serverdesk-platform-release.md</code></td></tr>
+              <tr><td>HTTP API reference</td><td><code>serverdesk-api/docs/api-contract.md</code></td></tr>
+              <tr><td>Security baseline</td><td><code>serverdesk-api/docs/security-baseline.md</code></td></tr>
+              <tr><td>Host firewall lock</td><td><code>serverdesk-gateway/docs/firewall-lockdown.md</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <p class="footer-meta">
+          ServerDesk platform documentation · open this file in a browser · print-friendly
+        </p>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("menuBtn");
+      var sidebar = document.getElementById("sidebar");
+      btn.addEventListener("click", function () {
+        sidebar.classList.toggle("open");
+      });
+      sidebar.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", function () {
+          sidebar.classList.remove("open");
+        });
+      });
+
+      var links = sidebar.querySelectorAll("nav a");
+      var sections = [];
+      links.forEach(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        var el = document.getElementById(id);
+        if (el) sections.push({ id: id, el: el, link: a });
+      });
+
+      function setActive() {
+        var y = window.scrollY + 80;
+        var current = sections[0];
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].el.offsetTop <= y) current = sections[i];
+        }
+        links.forEach(function (l) { l.classList.remove("active"); });
+        if (current) current.link.classList.add("active");
+      }
+      window.addEventListener("scroll", setActive, { passive: true });
+      setActive();
+    })();
+  </script>
+</body>
+</html>
